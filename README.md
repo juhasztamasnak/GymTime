@@ -4,15 +4,15 @@ Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjain
 
 ## Futtatás
 
-Node.js (22+ ajánlott) szükséges. Nincs telepítendő npm-függőség.
+Windows alatt a start.cmd használatához nincs szükség Node.js-re; a beépített Windows PowerShell kiszolgálót használja. A Node.js (22+ ajánlott) csak az alternatív fejlesztői kiszolgálóhoz és a tesztekhez szükséges. Nincs telepítendő npm-függőség.
 
-Windows: indítsd a `start.cmd` fájlt vagy futtasd a projektmappában:
+Windows: kattints duplán a `start.cmd` fájlra. A böngésző automatikusan megnyílik; a konzolablakot hagyd nyitva. Alternatív indítás Node.js-sel a projektmappában:
 
 ```powershell
 node server.js
 ```
 
-Nyisd meg: http://localhost:8080
+Nyisd meg: http://127.0.0.1:8080/ (ha nem nyílt meg automatikusan).
 
 Teszt: `node --test`.
 
@@ -41,6 +41,6 @@ Ebben a sprintben nincs szerveroldali adatbázis, felhasználóazonosítás, val
 - `index.html`, `styles.css`, `app.js`: felület.
 - `model.js`: dátum- és elérhetőséglogika; külön kezelhető a későbbi backendhez.
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA.
-- `server.js`: helyi fejlesztői kiszolgáló, nem éles backend.
+- `server.js`, `server-windows.ps1`: helyi fejlesztői kiszolgálók, nem éles backend.
 - `tests/`: automatikus logikai tesztek.
 

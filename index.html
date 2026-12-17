@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141b24">
+  <meta name="description" content="Találjátok meg a közös edzés időpontját.">
+  <title>GymTime — Közös edzések</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="logo" aria-hidden="true">▰</span><span>Gym<span class="accent">Time</span></span></div><button id="profile-button" class="avatar self" aria-label="Profil beállítása">ÉN</button></header>
+  <main>
+    <div class="demo-banner"><span class="status-dot"></span> Helyi demó · a csoportadatok példák</div>
+    <section id="schedule-view">
+      <div class="intro"><div><p class="eyebrow">KÖZÖS EDZÉS</p><h1>Találjunk időpontot.</h1><p class="muted">Jelöld be, mikor érsz rá edzeni!</p></div></div>
+      <section class="week-panel" aria-label="Hét kiválasztása">
+        <div class="week-header"><button id="week-prev" class="icon-button" aria-label="Előző hét">‹</button><div><h2 id="week-title"></h2><button class="text-button" id="today">Mai nap</button></div><button id="week-next" class="icon-button" aria-label="Következő hét">›</button></div>
+        <div id="days" class="days"></div>
+      </section>
+      <div class="section-title"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div>
+      <div id="slots"></div>
+    </section>
+    <section id="team-view" hidden>
+      <p class="eyebrow">CSOPORT</p><h1>Edzőtársak</h1><p class="muted">Példa arra, hogyan néz majd ki a közös elérhetőség.</p>
+      <div class="team-card"><h2>Edzőcsapat</h2><p class="muted">1 helyi profil · 3 demótag</p><div id="members"></div></div>
+      <div class="team-card"><h2>A hét legjobb időpontjai</h2><p class="muted" id="team-week"></p><div id="top-slots"></div></div>
+    </section>
+    <section id="settings-view" hidden>
+      <p class="eyebrow">PROFIL</p><h1>Beállítások</h1>
+      <form class="team-card" id="profile-form"><label for="profile-name">Megjelenített név</label><input id="profile-name" type="text" maxlength="32" required autocomplete="nickname"><button type="submit" class="primary">Mentés</button></form>
+      <div class="team-card"><h2>Telepítés</h2><p class="muted">Androidon a Chrome menüjében válaszd az Alkalmazás telepítése vagy a Hozzáadás a kezdőképernyőhöz lehetőséget. A PWA telepítéséhez HTTPS vagy localhost szükséges.</p><button id="install" class="primary" hidden>GymTime telepítése</button></div>
+      <div class="team-card"><h2>Adattárolás</h2><p class="muted">Ebben a sprintben az elérhetőségeid ezen a készüléken, a böngészőben tárolódnak. Nincs felhős szinkron vagy valódi csoport.</p><button id="reset" class="secondary">Helyi adatok alaphelyzetbe állítása</button></div>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Fő navigáció"><button data-view="schedule" class="active" aria-current="page"><span aria-hidden="true">▦</span>Időpontok</button><button data-view="team"><span aria-hidden="true">◉</span>Csoport</button><button data-view="settings"><span aria-hidden="true">⚙</span>Beállítások</button></nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
+

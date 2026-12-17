@@ -7,6 +7,9 @@ $assets = @{
   '/styles.css' = 'styles.css'
   '/app.js' = 'app.js'
   '/model.js' = 'model.js'
+  '/cloud.js' = 'cloud.js'
+  '/cloud-ui.js' = 'cloud-ui.js'
+  '/cloud-config.js' = 'cloud-config.js'
   '/manifest.webmanifest' = 'manifest.webmanifest'
   '/sw.js' = 'sw.js'
   '/icons/icon-192.png' = 'icons/icon-192.png'
@@ -81,4 +84,5 @@ try {
     } finally { $client.Close() }
   }
 } finally { $listener.Stop() }
+
 

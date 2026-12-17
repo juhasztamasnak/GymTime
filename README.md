@@ -1,46 +1,49 @@
-# GymTime — Sprint 1
+# GymTime - Sprint 2
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
 
-## Futtatás
+## Helyi futtatás
 
-Windows alatt a start.cmd használatához nincs szükség Node.js-re; a beépített Windows PowerShell kiszolgálót használja. A Node.js (22+ ajánlott) csak az alternatív fejlesztői kiszolgálóhoz és a tesztekhez szükséges. Nincs telepítendő npm-függőség.
+Windows: kattints duplán a `start.cmd` fájlra; Node.js nem szükséges.
+A konzolablakot hagyd nyitva. Ha nem nyílik meg, a cím http://127.0.0.1:8080/.
+Ha a Sprint 1 kiszolgálója még fut, állítsd le Ctrl+C-vel és indítsd újra.
+Alternatíva Node.js-sel: `node server.js`. Tesztek: `node --test`.
 
-Windows: kattints duplán a `start.cmd` fájlra. A böngésző automatikusan megnyílik; a konzolablakot hagyd nyitva. Alternatív indítás Node.js-sel a projektmappában:
+A helyi időpontdemó felhős beállítás nélkül is működik, offline is az első teljes betöltés után.
 
-```powershell
-node server.js
-```
+## Sprint 2 – Supabase beállítása (egyszer)
 
-Nyisd meg: http://127.0.0.1:8080/ (ha nem nyílt meg automatikusan).
+1. Hozz létre egy új GymTime projektet a https://supabase.com/dashboard oldalon (célszerű EU-régiót választani).
+2. A projekt SQL Editor felületén futtasd le a `supabase/sprint2.sql` teljes tartalmát. Ez létrehozza a profil-, csoport- és tagságtáblákat, valamint a jogosultságokkal védett API-függvényeket.
+3. A Connect párbeszédablakból másold ki a Project URL-t és a **Publishable key**-t (sb_publishable_...). A `cloud-config.js` fájlban töltsd ki a két mezőt. Titkos (secret vagy service_role) kulcsot soha ne tegyél kliensoldalra.
+4. Authentication alatt ellenőrizd, hogy az e-mailes regisztráció engedélyezett, az e-mail-megerősítés aktív, és a minimum jelszóhossz legalább 8. A URL Configuration / Site URL értéke helyi tesztelésnél legyen http://127.0.0.1:8080/ (élesben a HTTPS-es PWA címe).
+5. Frissítsd az alkalmazást, válaszd a Csoport menüt. Regisztrálj, erősítsd meg a címed e-mailben, majd jelentkezz be. A Supabase alapértelmezett levélküldője korlátozott lehet; ha külső címekre nem küld, állíts be saját SMTP-szolgáltatót. Ne kapcsold ki az e-mail-megerősítést az éles alkalmazáshoz.
 
-Teszt: `node --test`.
+A felhős munkamenet a böngészőlap sessionStorage tárhelyén él, oldalfrissítéskor megmarad, de a lap bezárása után új bejelentkezés szükséges. A jelszó nem kerül helyi tárhelyre. A tokeneket a kliens automatikusan megújítja. A felhős funkciókhoz internet kell.
 
-## Sprint 1 – elfogadási kritériumok
+## Elfogadási teszt
 
-- Mobilbarát, magyar kezelőfelület; hétfővel kezdődő hét, előző/következő hét, mai nap.
-- 06:00–21:00 közötti óránkénti időpontok bejelölése és visszavonása egy érintéssel; lejárt új időpont nem jelölhető.
-- Helyi mentés frissítés és újranyitás után, név módosítása, adatok törlése megerősítéssel.
-- Egyértelműen jelölt demócsoport, heti legjobb időpontok.
-- PWA manifest, alkalmazásikon, service worker és offline felület az első sikeres betöltés után.
-- HTTPS-en (vagy localhoston) telepíthető támogatott böngészővel.
+- A Csoport menü felhő nélkül is egyértelműen jelzi a konfiguráció hiányát.
+- Két külön böngészőprofilban vagy normál és inkognitó ablakban hozz létre két fiókot.
+- A fiókkal állíts be nevet és hozz létre csoportot. Másold ki a 7 napig érvényes meghívókódot.
+- B fiókkal állíts be másik nevet, próbálj ki hibás kódot, majd csatlakozz a helyes kóddal.
+- A fiókkal frissítsd a csoportadatokat: mindkét tag megjelenik; csak A láthatja és újíthatja meg a kódot.
+- Új kód készítése után a régi már nem használható; B kiléphet; a tulajdonos kilépése nincs támogatva.
+- Kijelentkezés, új bejelentkezés és frissítés után a tagság megmarad. Egy harmadik, nem tag fiók nem láthatja a csoportot.
+- Biztonsági próba: hitelesítés nélküli RPC-hívás elutasítandó; közvetlen csoporttábla-olvasás autentikált klienssel is elutasítandó. Nem tulajdonos meghívó-újítása elutasítandó.
 
-## Fontos határok
+## Határok és következő sprintek
 
-Ebben a sprintben nincs szerveroldali adatbázis, felhasználóazonosítás, valódi meghívás, több eszköz közötti szinkron vagy push értesítés. A három példatag nem valódi felhasználó. Saját adataid a böngésző localStorage tárhelyén vannak, és törölhetők a böngésző adataival együtt. A localhost csak a PC-n érhető el. Telefonos használathoz később HTTPS-es hosztolás szükséges.
-
-## Következő lépések (javaslat)
-
-1. Sprint 2: felhős adatbázis, hitelesítés, jogosultságok és csoportmeghívó.
-2. Sprint 3: valódi közös elérhetőség, valós idejű frissítés, edzésidőpont véglegesítése.
-3. Sprint 4: push értesítések és emlékeztetők.
-4. Sprint 5: telefonos elfogadási tesztek, HTTPS-es éles üzemeltetés és finomhangolás.
+- Egy fiók egyszerre egy csoporthoz tartozhat; a tulajdonos 7 napos megosztható kódot készíthet és lecserélheti. Felhasználói e-mail-cím nem jelenik meg más csoporttagoknak.
+- A helyi demóprofil és az időpontok szándékosan elkülönülnek a felhős fióktól. A Sprint 1 jelölések nem kerülnek automatikusan fel a felhőbe.
+- Sprint 3: valódi közös elérhetőség, valós idejű frissítés, edzésidőpont véglegesítése.
+- Sprint 4: push értesítések és emlékeztetők.
+- Sprint 5: telefonos elfogadási tesztek, HTTPS-es éles üzemeltetés és finomhangolás.
 
 ## Szerkezet
 
-- `index.html`, `styles.css`, `app.js`: felület.
-- `model.js`: dátum- és elérhetőséglogika; külön kezelhető a későbbi backendhez.
-- `manifest.webmanifest`, `sw.js`, `icons/`: PWA.
-- `server.js`, `server-windows.ps1`: helyi fejlesztői kiszolgálók, nem éles backend.
-- `tests/`: automatikus logikai tesztek.
-
+- `index.html`, `styles.css`, `app.js`, `model.js`: helyi időpontdemó és PWA-felület.
+- `cloud.js`, `cloud-ui.js`, `cloud-config.js`: felhős REST-integráció, fiók/csoport UI és publikus konfiguráció.
+- `supabase/sprint2.sql`: adatmodell, RLS és jogosultsági RPC-k.
+- `server.js`, `server-windows.ps1`: helyi kiszolgálók; nem éles backend.
+- `tests/`: logikai és mockolt HTTP-tesztek (valódi Supabase-kapcsolat nélkül).

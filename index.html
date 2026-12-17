@@ -15,7 +15,7 @@
 <body>
   <header class="topbar"><div class="brand"><span class="logo" aria-hidden="true">▰</span><span>Gym<span class="accent">Time</span></span></div><button id="profile-button" class="avatar self" aria-label="Profil beállítása">ÉN</button></header>
   <main>
-    <div class="demo-banner"><span class="status-dot"></span> Helyi demó · a csoportadatok példák</div>
+    <div class="demo-banner"><span class="status-dot"></span> Helyi időpontdemó · az elérhetőségek még nem szinkronizálódnak</div>
     <section id="schedule-view">
       <div class="intro"><div><p class="eyebrow">KÖZÖS EDZÉS</p><h1>Találjunk időpontot.</h1><p class="muted">Jelöld be, mikor érsz rá edzeni!</p></div></div>
       <section class="week-panel" aria-label="Hét kiválasztása">
@@ -26,19 +26,55 @@
       <div id="slots"></div>
     </section>
     <section id="team-view" hidden>
-      <p class="eyebrow">CSOPORT</p><h1>Edzőtársak</h1><p class="muted">Példa arra, hogyan néz majd ki a közös elérhetőség.</p>
+      <p class="eyebrow">CSOPORT</p><h1>Edzőtársak</h1>
+      <p class="muted">Hozd létre a csapatod, vagy csatlakozz meghívókóddal.</p>
+      <div id="cloud-panel" class="team-card cloud-card" aria-busy="false">
+        <div class="cloud-heading"><h2>Felhős csoport</h2><span id="cloud-badge" class="cloud-badge">Nincs csatlakoztatva</span></div>
+        <p id="cloud-message" class="cloud-message muted" role="status" aria-live="polite"></p>
+        <div id="cloud-unconfigured" hidden><p class="muted">A beállításhoz Supabase-projekt szükséges. A helyi demó ettől függetlenül használható.</p></div>
+        <form id="cloud-auth" hidden>
+          <label for="cloud-email">E-mail-cím</label><input id="cloud-email" type="email" required autocomplete="email" maxlength="254">
+          <label for="cloud-password">Jelszó</label><input id="cloud-password" type="password" minlength="8" required autocomplete="current-password">
+          <button type="submit" class="primary">Bejelentkezés</button>
+          <button id="cloud-signup" type="button" class="secondary">Regisztráció</button>
+          <p class="muted">Új fiókhoz legalább 8 karakteres jelszó szükséges. E-mailes megerősítés után jelentkezz be.</p>
+        </form>
+        <div id="cloud-account" hidden>
+          <div class="account-row"><div><small class="muted">Bejelentkezve</small><strong id="cloud-account-email"></strong></div><button id="cloud-logout" class="text-button">Kijelentkezés</button></div>
+          <form id="cloud-name-form" hidden><label for="cloud-name">Csoportban látható neved</label><div class="inline-field"><input id="cloud-name" maxlength="32" required autocomplete="nickname"><button class="secondary" type="submit">Mentés</button></div></form>
+          <div id="cloud-no-group" hidden>
+            <form id="cloud-create-form"><label for="cloud-group-name">Új csapat neve</label><input id="cloud-group-name" maxlength="48" placeholder="Pl. Vasgyúrók" required><button class="primary" type="submit">Csoport létrehozása</button></form>
+            <div class="cloud-divider">vagy</div>
+            <form id="cloud-join-form"><label for="cloud-code">Meghívókód</label><input id="cloud-code" maxlength="32" placeholder="32 karakteres kód" required autocapitalize="off" spellcheck="false"><button class="secondary" type="submit">Csatlakozás</button></form>
+          </div>
+          <div id="cloud-group" hidden>
+            <div class="cloud-heading"><h2 id="cloud-group-title"></h2><span id="cloud-member-count" class="cloud-badge"></span></div>
+            <div id="cloud-members"></div>
+            <div id="cloud-invite" hidden>
+              <label for="cloud-invite-code">Meghívókód megosztása</label><input id="cloud-invite-code" readonly spellcheck="false"><p id="cloud-expiry" class="muted"></p>
+              <div class="inline-actions"><button class="primary" id="cloud-copy">Másolás</button><button class="secondary" id="cloud-rotate">Új kód</button></div>
+            </div>
+            <button id="cloud-leave" class="secondary" hidden>Kilépés a csoportból</button>
+          </div>
+          <button id="cloud-refresh" class="secondary">Csoportadatok frissítése</button>
+        </div>
+      </div>
+      <div id="demo-team">
+        <p class="muted">Helyi időpontdemó, nem valódi csoportadatok.</p>
       <div class="team-card"><h2>Edzőcsapat</h2><p class="muted">1 helyi profil · 3 demótag</p><div id="members"></div></div>
-      <div class="team-card"><h2>A hét legjobb időpontjai</h2><p class="muted" id="team-week"></p><div id="top-slots"></div></div>
+      <div class="team-card"><h2>A hét legjobb időpontjai</h2><p class="muted" id="team-week"></p><div id="top-slots"></div></div></div>
     </section>
     <section id="settings-view" hidden>
       <p class="eyebrow">PROFIL</p><h1>Beállítások</h1>
-      <form class="team-card" id="profile-form"><label for="profile-name">Megjelenített név</label><input id="profile-name" type="text" maxlength="32" required autocomplete="nickname"><button type="submit" class="primary">Mentés</button></form>
+      <form class="team-card" id="profile-form"><label for="profile-name">Helyi demóban megjelenített név</label><input id="profile-name" type="text" maxlength="32" required autocomplete="nickname"><button type="submit" class="primary">Mentés</button></form>
       <div class="team-card"><h2>Telepítés</h2><p class="muted">Androidon a Chrome menüjében válaszd az Alkalmazás telepítése vagy a Hozzáadás a kezdőképernyőhöz lehetőséget. A PWA telepítéséhez HTTPS vagy localhost szükséges.</p><button id="install" class="primary" hidden>GymTime telepítése</button></div>
-      <div class="team-card"><h2>Adattárolás</h2><p class="muted">Ebben a sprintben az elérhetőségeid ezen a készüléken, a böngészőben tárolódnak. Nincs felhős szinkron vagy valódi csoport.</p><button id="reset" class="secondary">Helyi adatok alaphelyzetbe állítása</button></div>
+      <div class="team-card"><h2>Adattárolás</h2><p class="muted">Az időpontdemó továbbra is a böngészőben tárolódik. A valódi fiók és csoport a Csoport menüben érhető el; az időpontszinkron a következő sprintben készül.</p><button id="reset" class="secondary">Helyi adatok alaphelyzetbe állítása</button></div>
     </section>
   </main>
   <nav class="bottom-nav" aria-label="Fő navigáció"><button data-view="schedule" class="active" aria-current="page"><span aria-hidden="true">▦</span>Időpontok</button><button data-view="team"><span aria-hidden="true">◉</span>Csoport</button><button data-view="settings"><span aria-hidden="true">⚙</span>Beállítások</button></nav>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
+
+
 

@@ -1,3 +1,4 @@
+import {setupCloudTeam,refreshCloudTeam} from "./cloud-ui.js";
 import {STORAGE_KEY,HOURS,DEMO_MEMBERS,dateKey,addDays,weekStart,timeLabel,slotKey,normalizeState,toggleAvailability,demoMembers,rankedSlots,isPast} from "./model.js";
 const $=id=>document.getElementById(id);
 let state;
@@ -62,7 +63,7 @@ function renderTeam(){
   }
 }
 function renderProfile(){$("profile-button").textContent=initials(state.name);$("profile-name").value=state.name;}
-function setView(next){view=next;for(const name of ["schedule","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule")renderSchedule();if(view==="team")renderTeam();if(view==="settings")renderProfile();window.scrollTo(0,0);}
+function setView(next){view=next;for(const name of ["schedule","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule")renderSchedule();if(view==="team"){renderTeam();refreshCloudTeam();}if(view==="settings")renderProfile();window.scrollTo(0,0);}
 function shiftWeek(n){selected=addDays(selected,n*7);start=weekStart(selected);renderSchedule();}
 $("week-prev").onclick=()=>shiftWeek(-1);$("week-next").onclick=()=>shiftWeek(1);$("today").onclick=()=>{selected=new Date();start=weekStart(selected);renderSchedule();};
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -74,5 +75,6 @@ $("install").onclick=async()=>{if(!installPrompt)return;await installPrompt.prom
 window.addEventListener("appinstalled",()=>{$("install").hidden=true;toast("GymTime telepítve");});
 window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){try{state=normalizeState(JSON.parse(e.newValue));renderProfile();if(view==="schedule")renderSchedule();if(view==="team")renderTeam();}catch{}}});
 if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>console.warn("Az offline gyorsítótár nem érhető el."));
-renderProfile();setView("schedule");
+setupCloudTeam();renderProfile();setView("schedule");
+
 

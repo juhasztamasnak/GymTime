@@ -1,0 +1,94 @@
+import {GymCloud,normalizeInvite} from "./cloud.js";
+import {CLOUD_CONFIG} from "./cloud-config.js";
+
+const cloud = new GymCloud(CLOUD_CONFIG);
+const $=id=>document.getElementById(id);
+let dashboard=null, busy=false;
+const fmt=new Intl.DateTimeFormat("hu-HU",{dateStyle:"medium",timeStyle:"short"});
+const show=(id,visible)=>{$(id).hidden=!visible;};
+const message=(text,error=false)=>{const el=$("cloud-message");el.textContent=text;el.classList.toggle("error",error);};
+const labels={
+  NETWORK:"Nincs kapcsolat a felhővel. Ellenőrizd az internetet, majd próbáld újra.",
+  AUTH_REQUIRED:"Lejárt a bejelentkezés. Jelentkezz be újra.",
+  INVALID_NAME:"Adj meg érvényes nevet.",
+  ALREADY_MEMBER:"Már egy csoport tagja vagy.",
+  INVALID_INVITE:"A meghívókód érvénytelen vagy lejárt.",
+  OWNER_REQUIRED:"Csak a csoport tulajdonosa készíthet új meghívókódot.",
+  OWNER_CANNOT_LEAVE:"A tulajdonos kilépése egyelőre nem támogatott.",
+  invalid_credentials:"Hibás e-mail-cím vagy jelszó.",
+  email_not_confirmed:"Előbb erősítsd meg az e-mail-címedet.",
+  over_email_send_rate_limit:"Túl sok e-mail-kérés. Próbáld újra később.",
+  weak_password:"Válassz erősebb jelszót.",
+  user_already_exists:"Ehhez az e-mail-címhez már tartozik fiók."
+};
+function render(){
+  const signed=cloud.signedIn, group=dashboard?.group;
+  show("cloud-unconfigured",!cloud.configured);
+  show("cloud-auth",cloud.configured&&!signed);
+  show("cloud-account",signed);
+  show("cloud-name-form",signed&&!!dashboard);
+  show("cloud-no-group",signed&&!!dashboard&&!group);
+  show("cloud-group",signed&&!!group);
+  show("demo-team",!signed);
+  $("cloud-badge").textContent=!cloud.configured?"Nincs csatlakoztatva":signed?"Bejelentkezve":"Fiók szükséges";
+  $("cloud-badge").classList.toggle("connected",signed);
+  $("cloud-account-email").textContent=cloud.session?.email||"";
+  if(!dashboard)return;
+  $("cloud-name").value=dashboard.name;
+  if(!group)return;
+  $("cloud-group-title").textContent=group.name;
+  $("cloud-member-count").textContent=group.members.length+" fő";
+  $("cloud-members").replaceChildren();
+  for(const [i,member] of group.members.entries()){
+    const row=document.createElement("div");row.className="member";
+    const avatar=document.createElement("span");avatar.className="avatar "+(member.is_self?"self":"demo"+(i%3));
+    avatar.textContent=member.name.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join("").toLocaleUpperCase("hu-HU");
+    const name=document.createElement("strong");name.textContent=member.name;
+    const tag=document.createElement("span");tag.className="tag";tag.textContent=[member.is_self?"Te":"",member.is_owner?"Tulajdonos":""].filter(Boolean).join(" · ")||"Tag";
+    row.append(avatar,name,tag);$("cloud-members").append(row);
+  }
+  show("cloud-invite",group.is_owner);show("cloud-leave",!group.is_owner);
+  $("cloud-invite-code").value=group.invite_code||"";
+  $("cloud-expiry").textContent=group.invite_expires_at?"Érvényes eddig: "+fmt.format(new Date(group.invite_expires_at)):"";
+}
+async function run(action,success=""){
+  if(busy)return;
+  busy=true;$("cloud-panel").setAttribute("aria-busy","true");
+  for(const control of $("cloud-panel").querySelectorAll("button,input"))control.disabled=true;
+  message("Kapcsolódás…");
+  try{const result=await action();render();message(typeof result==="string"?result:success);}
+  catch(e){
+    if(!cloud.signedIn)dashboard=null;
+    render();
+    message(labels[e.code]||labels[e.message]||(e.status===404?"A felhős adatbázis nincs előkészítve. Futtasd a Sprint 2 SQL-fájlt.":"A felhős művelet nem sikerült. Próbáld újra."),true);
+  }
+  finally{busy=false;$("cloud-panel").setAttribute("aria-busy","false");for(const control of $("cloud-panel").querySelectorAll("button,input"))control.disabled=false;}
+}
+async function load(){dashboard=await cloud.rpc("gym_dashboard");}
+export function refreshCloudTeam(){if(cloud.signedIn)run(load);}
+export function setupCloudTeam(){
+  render();
+  if (location.hash.includes("access_token=")||location.hash.includes("error_code=")){
+    history.replaceState(null,"",location.pathname+location.search);
+    message("Ellenőrizd az e-mailes megerősítést, majd jelentkezz be a fiókodba.");
+  }
+  $("cloud-auth").onsubmit=e=>{e.preventDefault();run(async()=>{await cloud.signIn($("cloud-email").value.trim(),$("cloud-password").value);$("cloud-password").value="";await load();},"Sikeres bejelentkezés.");};
+  $("cloud-signup").onclick=()=>{
+    if(!$("cloud-auth").reportValidity())return;
+    run(async()=>{
+      const signed=await cloud.signUp($("cloud-email").value.trim(),$("cloud-password").value);
+      $("cloud-password").value="";
+      if(signed){await load();return "Fiók létrehozva.";}
+      return "Ha a regisztráció sikerült, ellenőrizd az e-mailjeidet, erősítsd meg a címedet, majd jelentkezz be.";
+    });
+  };
+  $("cloud-logout").onclick=()=>run(async()=>{try{await cloud.signOut();}catch{return "Helyi kijelentkezés megtörtént; a szerver nem volt elérhető.";}finally{cloud.clearSession();dashboard=null;}},"Kijelentkeztél.");
+  $("cloud-name-form").onsubmit=e=>{e.preventDefault();run(async()=>{dashboard=await cloud.rpc("gym_set_name",{p_name:$("cloud-name").value.trim()});},"Név mentve.");};
+  $("cloud-create-form").onsubmit=e=>{e.preventDefault();run(async()=>{dashboard=await cloud.rpc("gym_create_group",{p_name:$("cloud-group-name").value.trim()});$("cloud-group-name").value="";},"Csoport létrehozva.");};
+  $("cloud-join-form").onsubmit=e=>{e.preventDefault();const code=normalizeInvite($("cloud-code").value);if(!code){message(labels.INVALID_INVITE,true);return;}run(async()=>{dashboard=await cloud.rpc("gym_join_group",{p_code:code});$("cloud-code").value="";},"Csatlakoztál a csoporthoz.");};
+  $("cloud-refresh").onclick=()=>run(load,"Csoportadatok frissítve.");
+  $("cloud-copy").onclick=async()=>{try{await navigator.clipboard.writeText($("cloud-invite-code").value);message("Meghívókód másolva.");}catch{$("cloud-invite-code").select();message("Másold ki a kijelölt kódot.");}};
+  $("cloud-rotate").onclick=()=>{if(confirm("A korábbi meghívókód érvénytelenné válik. Készítünk újat?"))run(async()=>{dashboard=await cloud.rpc("gym_rotate_invite");},"Új meghívókód elkészült.");};
+  $("cloud-leave").onclick=()=>{if(confirm("Biztosan kilépsz ebből a csoportból?"))run(async()=>{dashboard=await cloud.rpc("gym_leave_group");},"Kiléptél a csoportból.");};
+}
+

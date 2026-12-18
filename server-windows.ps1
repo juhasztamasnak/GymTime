@@ -43,7 +43,7 @@ if ($null -eq $listener) {
 }
 $url = "http://127.0.0.1:$Port/"
 Write-Host ""
-Write-Host "GymTime Sprint 3 fut: $url" -ForegroundColor Green
+Write-Host "GymTime Sprint 3.1 fut: $url" -ForegroundColor Green
 Write-Host "Hagyd nyitva ezt az ablakot, amig hasznalod az alkalmazast."
 Write-Host "Leallitas: Ctrl+C"
 if (-not $NoBrowser) {

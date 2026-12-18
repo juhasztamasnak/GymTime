@@ -1,7 +1,7 @@
 import {GymCloud,normalizeInvite} from "./cloud.js";
 import {CLOUD_CONFIG} from "./cloud-config.js";
 
-const cloud = new GymCloud(CLOUD_CONFIG);
+export const cloud = new GymCloud(CLOUD_CONFIG);
 const $=id=>document.getElementById(id);
 let dashboard=null, busy=false;
 const fmt=new Intl.DateTimeFormat("hu-HU",{dateStyle:"medium",timeStyle:"short"});
@@ -29,7 +29,7 @@ function render(){
   show("cloud-name-form",signed&&!!dashboard);
   show("cloud-no-group",signed&&!!dashboard&&!group);
   show("cloud-group",signed&&!!group);
-  show("demo-team",!signed);
+  show("demo-team",!cloud.configured&&!signed);
   $("cloud-badge").textContent=!cloud.configured?"Nincs csatlakoztatva":signed?"Bejelentkezve":"Fiók szükséges";
   $("cloud-badge").classList.toggle("connected",signed);
   $("cloud-account-email").textContent=cloud.session?.email||"";
@@ -62,10 +62,10 @@ async function run(action,success=""){
     render();
     message(labels[e.code]||labels[e.message]||(e.status===404?"A felhős adatbázis nincs előkészítve. Futtasd a Sprint 2 SQL-fájlt.":"A felhős művelet nem sikerült. Próbáld újra."),true);
   }
-  finally{busy=false;$("cloud-panel").setAttribute("aria-busy","false");for(const control of $("cloud-panel").querySelectorAll("button,input"))control.disabled=false;}
+  finally{busy=false;$("cloud-panel").setAttribute("aria-busy","false");for(const control of $("cloud-panel").querySelectorAll("button,input"))control.disabled=false;window.dispatchEvent(new Event("gym-cloud-change"));}
 }
 async function load(){dashboard=await cloud.rpc("gym_dashboard");}
-export function refreshCloudTeam(){if(cloud.signedIn)run(load);}
+export function refreshCloudTeam(){if(cloud.signedIn)run(load);else{dashboard=null;render();}}
 export function setupCloudTeam(){
   render();
   if (location.hash.includes("access_token=")||location.hash.includes("error_code=")){

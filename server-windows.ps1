@@ -7,6 +7,7 @@ $assets = @{
   '/styles.css' = 'styles.css'
   '/app.js' = 'app.js'
   '/model.js' = 'model.js'
+  '/schedule.js' = 'schedule.js'
   '/cloud.js' = 'cloud.js'
   '/cloud-ui.js' = 'cloud-ui.js'
   '/cloud-config.js' = 'cloud-config.js'
@@ -22,17 +23,27 @@ $types = @{
   '.webmanifest' = 'application/manifest+json'
   '.png' = 'image/png'
 }
-$listener = New-Object System.Net.Sockets.TcpListener ([System.Net.IPAddress]::Loopback), $Port
-try {
-  $listener.Start()
-} catch {
-  Write-Host "Nem sikerult elinditani a szervert a(z) $Port porton." -ForegroundColor Red
-  Write-Host $_.Exception.Message
+$requestedPort = $Port
+$listener = $null
+for ($candidatePort = $requestedPort; $candidatePort -le [Math]::Min(65535, $requestedPort + 9); $candidatePort++) {
+  $candidate = New-Object System.Net.Sockets.TcpListener ([System.Net.IPAddress]::Loopback), $candidatePort
+  try {
+    $candidate.Start()
+    $listener = $candidate
+    $Port = $candidatePort
+    break
+  } catch {
+    $candidate.Stop()
+    Write-Host "A(z) $candidatePort port nem elerheto, a kovetkezo portot probalom." -ForegroundColor Yellow
+  }
+}
+if ($null -eq $listener) {
+  Write-Host "Nem talalhato szabad port a(z) $requestedPort porttol kezdve." -ForegroundColor Red
   exit 1
 }
 $url = "http://127.0.0.1:$Port/"
 Write-Host ""
-Write-Host "GymTime fut: $url" -ForegroundColor Green
+Write-Host "GymTime Sprint 3 fut: $url" -ForegroundColor Green
 Write-Host "Hagyd nyitva ezt az ablakot, amig hasznalod az alkalmazast."
 Write-Host "Leallitas: Ctrl+C"
 if (-not $NoBrowser) {

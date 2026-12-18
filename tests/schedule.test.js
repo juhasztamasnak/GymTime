@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime} from "../schedule.js";
+const start=new Date(2026,11,14,12), monday=start, tuesday=new Date(2026,11,15,12);
+const snapshot={
+  group_id:"group",self_id:"a",is_owner:true,
+  members:[{id:"a",name:"Tomi"},{id:"b",name:"Tomi"},{id:"c",name:"Dani"}],
+  availability:[{day:"2026-12-14",hour:18,user_id:"a"},{day:"2026-12-14",hour:18,user_id:"b"},
+    {day:"2026-12-15",hour:19,user_id:"c"},{day:"2026-12-14",hour:8,user_id:"a"}],
+  workouts:[{day:"2026-12-14",hour:18}]
+};
+test("Shared slots count real members, including duplicate display names",()=>{
+  assert.deepEqual(slotMembers(snapshot,monday,18).map(m=>m.id),["a","b"]);
+  assert.deepEqual(slotMembers(snapshot,monday,20),[]);
+  assert.deepEqual(ownAvailability(snapshot),{"2026-12-14T18:00":true,"2026-12-14T08:00":true});
+  assert.deepEqual(ownAvailability(null),{});
+  assert.equal(hasWorkout(snapshot,monday,18),true);
+  assert.equal(hasWorkout(snapshot,tuesday,18),false);
+});
+test("Shared ranking excludes past slots and includes confirmation",()=>{
+  const result=sharedRanking(snapshot,start,new Date(2026,11,14,12));
+  assert.deepEqual(result.map(x=>[x.hour,x.count,x.confirmed]),[[18,2,true],[19,1,false]]);
+  assert.deepEqual(sharedRanking(null,start),[]);
+  assert.deepEqual(slotPayload(snapshot,tuesday,19),{p_group:"group",p_day:"2026-12-15",p_hour:19});
+});
+test("Any current member may confirm or cancel a future workout, not an outsider",()=>{
+  const now=new Date(2026,11,14,12);
+  const member={...snapshot,self_id:"b",is_owner:false};
+  assert.equal(canManageWorkout(snapshot,monday,18,now),true);
+  assert.equal(canManageWorkout(member,monday,18,now),true);
+  assert.equal(canManageWorkout({...member,availability:[]},monday,18,now),true);
+  assert.equal(canManageWorkout({...member,self_id:"outsider"},monday,18,now),false);
+  assert.equal(canManageWorkout(null,monday,18,now),false);
+  assert.equal(canManageWorkout(member,monday,8,now),false);
+  assert.equal(canManageWorkout(member,monday,20,now),false);
+});
+test("Realtime only subscribes to group invalidations and reconnects with refreshed token",()=>{
+  const sockets=[],notices=[],statuses=[];
+  class Socket {
+    constructor(url){this.url=url;this.readyState=0;this.sent=[];sockets.push(this);}
+    send(data){this.sent.push(JSON.parse(data));}
+    open(){this.readyState=1;this.onopen();}
+    receive(message){this.onmessage({data:JSON.stringify(message)});}
+    close(){this.readyState=3;this.onclose?.();}
+  }
+  const cloud={base:"https://test.supabase.co",config:{publishableKey:"sb_publishable_test"},session:{access_token:"jwt"}};
+  const rt=new ScheduleRealtime(cloud,{Socket,onChange:()=>notices.push(1),onStatus:s=>statuses.push(s)});
+  try{
+    rt.connect("group");const ws=sockets[0];ws.open();
+    assert.match(ws.url,/^wss:\/\/test.supabase.co\/realtime\/v1\/websocket/);
+    assert.ok(!ws.url.includes("jwt"));
+    const join=ws.sent[0];
+    assert.equal(join.payload.access_token,"jwt");
+    assert.deepEqual(join.payload.config.postgres_changes,[{event:"UPDATE",schema:"public",table:"gym_schedule_changes",filter:"group_id=eq.group"}]);
+    ws.receive({topic:join.topic,event:"phx_reply",ref:join.ref,payload:{status:"ok"}});
+    assert.equal(rt.live,true);
+    ws.receive({topic:join.topic,event:"postgres_changes"});
+    ws.receive({topic:"other",event:"postgres_changes"});
+    assert.equal(notices.length,2);
+    rt.connect("group");assert.equal(sockets.length,1);
+    cloud.session.access_token="new-jwt";rt.connect("group");
+    assert.equal(ws.readyState,3);assert.equal(sockets.length,2);
+    sockets[1].open();assert.equal(sockets[1].sent[0].payload.access_token,"new-jwt");
+    sockets[1].receive({topic:join.topic,event:"system",payload:{status:"error"}});
+    assert.equal(rt.live,false);assert.equal(rt.ws,null);
+  }finally{rt.stop();}
+});

@@ -2,6 +2,24 @@
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
 
+## Telepítés telefonra (Android és iOS)
+
+**[GymTime megnyitása](https://juhasztamasnak.github.io/GymTime/)** – ezt a linket küldd el az edzőtársaidnak.
+
+### Android
+
+1. Nyisd meg a linket a Google Chrome-ban.
+2. Koppints a jobb felső sarokban a három pontra (⋮).
+3. Válaszd az **Alkalmazás telepítése** vagy a **Hozzáadás a kezdőképernyőhöz** lehetőséget, majd erősítsd meg.
+
+### iOS (iPhone)
+
+1. Nyisd meg a linket a Safariban.
+2. Koppints a **Megosztás** ikonra (felfelé mutató nyíl).
+3. Válaszd a **Főképernyőhöz adás** lehetőséget, majd a **Hozzáadás** gombot. Ha megjelenik a webalkalmazásként való megnyitás kapcsolója, hagyd bekapcsolva.
+
+A GymTime ikonja megjelenik a kezdőképernyőn. Az első indításkor regisztrálj vagy jelentkezz be, majd a **Csoport** menüben add meg a meghívókódot. Nem szükséges alkalmazásbolt vagy APK-fájl.
+
 ## Helyi futtatás
 
 Windows: kattints duplán a `start.cmd` fájlra; Node.js nem szükséges.
@@ -94,8 +112,7 @@ A repository és a Pages weboldal nyilvános, de az éles csoportadatokhoz Supab
 
 ### Telefonos telepítés
 
-- Android: Chrome-ban nyisd meg a Pages URL-jét, majd ⋮ → Alkalmazás telepítése / Hozzáadás a kezdőképernyőhöz. Ha elérhető, a GymTime Beállítások menüjében is megjelenik a telepítés gomb.
-- iPhone: Safariban nyisd meg a címet, Megosztás → Főképernyőhöz adás, majd erősítsd meg.
+- Kövesd a README elején található [androidos vagy iOS-es telepítési útmutatót](#telepítés-telefonra-android-és-ios). Ha elérhető, a GymTime Beállítások menüjében is megjelenik a telepítés gomb.
 - A telepített PWA ikonnal, önálló ablakban nyílik meg, alkalmazásbolt nélkül. A Beállításokban ellenőrizhető a verzió (0.4.0), és a publikus URL megosztható. A csatlakozáshoz a csoport meghívókódját külön kell átadni.
 - A bejelentkezési munkamenet továbbra is sessionStorage-ban él: a teljes alkalmazásbezárás után a böngészőtől függően ismét szükség lehet belépésre. Offline az alkalmazás felülete betölthető, de a közös időpontok mentéséhez internet kell.
 

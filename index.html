@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#141b24">
   <meta name="description" content="Találjátok meg a közös edzés időpontját.">
-  <title>GymTime - Sprint 3.1</title>
+  <title>GymTime</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -72,8 +74,9 @@
     <section id="settings-view" hidden>
       <p class="eyebrow">PROFIL</p><h1>Beállítások</h1>
       <form class="team-card" id="profile-form"><label for="profile-name">Helyi demóban megjelenített név</label><input id="profile-name" type="text" maxlength="32" required autocomplete="nickname"><button type="submit" class="primary">Mentés</button></form>
-      <div class="team-card"><h2>Telepítés</h2><p class="muted">Androidon a Chrome menüjében válaszd az Alkalmazás telepítése vagy a Hozzáadás a kezdőképernyőhöz lehetőséget. A PWA telepítéséhez HTTPS vagy localhost szükséges.</p><button id="install" class="primary" hidden>GymTime telepítése</button></div>
+      <div class="team-card"><h2>Telepítés</h2><p id="install-status" class="muted" role="status">Ellenőrzés…</p><div id="install-help"><p class="muted"><strong>Android (Chrome):</strong> ⋮ → Alkalmazás telepítése vagy Hozzáadás a kezdőképernyőhöz.</p><p class="muted"><strong>iPhone (Safari):</strong> Megosztás → Főképernyőhöz adás.</p></div><button id="install" class="primary" hidden>GymTime telepítése</button><button id="share-app" class="secondary" hidden>Alkalmazás linkjének megosztása</button></div>
       <div class="team-card"><h2>Adattárolás</h2><p class="muted">A demó helyi adatai elkülönülnek a csoport felhős időpontjaitól. A közös időpontokhoz internetkapcsolat szükséges.</p><button id="reset" class="secondary">Helyi adatok alaphelyzetbe állítása</button></div>
+      <p class="app-version muted">GymTime · 0.4.0</p>
     </section>
   </main>
   <nav class="bottom-nav" aria-label="Fő navigáció"><button data-view="schedule" class="active" aria-current="page"><span aria-hidden="true">▦</span>Időpontok</button><button data-view="team"><span aria-hidden="true">◉</span>Csoport</button><button data-view="settings"><span aria-hidden="true">⚙</span>Beállítások</button></nav>

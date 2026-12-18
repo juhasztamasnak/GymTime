@@ -176,9 +176,29 @@ document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.data
 $("profile-button").onclick=()=>setView("settings");
 $("profile-form").onsubmit=e=>{e.preventDefault();const name=$("profile-name").value.trim();if(!name){toast("Adj meg egy nevet.");return;}if(save({...state,name})){renderProfile();toast("Profil mentve");}};
 $("reset").onclick=()=>{if(confirm("Törlöd a helyi profilodat és az összes kijelölt időpontot?")&&save(normalizeState(null))){renderProfile();toast("Helyi adatok törölve");}};
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;$("install").hidden=false;});
-$("install").onclick=async()=>{if(!installPrompt)return;await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("install").hidden=true;};
-window.addEventListener("appinstalled",()=>{$("install").hidden=true;toast("GymTime telepítve");});
+const standalone=window.matchMedia("(display-mode: standalone)");
+let installed=standalone.matches||navigator.standalone===true;
+const appUrl=new URL("./",location.href);
+function renderInstall(){
+  $("install").hidden=installed||!installPrompt;
+  $("install-help").hidden=installed||!window.isSecureContext;
+  $("install-status").textContent=installed?"A GymTime telepítve van.":!window.isSecureContext?"Telepítéshez nyisd meg a HTTPS-es GymTime címet.":"Telepítsd az alkalmazást, hogy a kezdőképernyőről is elérd.";
+  $("share-app").hidden=appUrl.protocol!=="https:"||(!navigator.share&&!navigator.clipboard);
+}
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;renderInstall();});
+$("install").onclick=async()=>{
+  const prompt=installPrompt;if(!prompt)return;installPrompt=null;renderInstall();
+  try{await prompt.prompt();await prompt.userChoice;}catch{toast("A telepítés a böngésző menüjéből is elérhető.");}
+};
+window.addEventListener("appinstalled",()=>{installed=true;installPrompt=null;renderInstall();toast("GymTime telepítve");});
+standalone.addEventListener?.("change",event=>{installed=event.matches||navigator.standalone===true;renderInstall();});
+$("share-app").onclick=async()=>{
+  try{
+    if(navigator.share){await navigator.share({title:"GymTime",url:appUrl.href});return;}
+    await navigator.clipboard.writeText(appUrl.href);toast("Alkalmazás linkje másolva.");
+  }catch(e){if(e.name!=="AbortError")toast("A címet a böngészőből is megoszthatod.");}
+};
+renderInstall();
 window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){try{state=normalizeState(JSON.parse(e.newValue));renderProfile();if(view==="schedule")renderSchedule();if(view==="team")renderTeam();}catch{}}});
 window.addEventListener("gym-cloud-change",()=>{
   const justSignedIn=cloud.signedIn&&!previouslySignedIn;
@@ -193,5 +213,5 @@ window.addEventListener("offline",()=>{if(cloud.signedIn){stale=true;error="Ninc
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloud.signedIn)loadSchedule();});
 // The fallback also refreshes missed notifications and renews access tokens.
 setInterval(()=>{if(!document.hidden&&cloud.signedIn)loadSchedule();},5000);
-if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>console.warn("Az offline gyorsítótár nem érhető el."));
+if("serviceWorker" in navigator && window.isSecureContext)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>console.warn("Az offline gyorsítótár nem érhető el."));
 setupCloudTeam();renderProfile();setView(cloud.configured&&!cloud.signedIn?"team":"schedule");

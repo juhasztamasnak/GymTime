@@ -37,6 +37,14 @@ test("Unconfirmed signup does not save a session",async()=>{
   const client=new GymCloud(config,{storage:memory(),fetcher:async()=>response({id:"unconfirmed"})});
   assert.equal(await client.signUp("person@example.com","password"),false);assert.equal(client.signedIn,false);
 });
+test("Signup redirects to the exact deployed subpath",async()=>{
+  let request;
+  const client=new GymCloud(config,{storage:memory(),fetcher:async(url,options)=>{request={url,options};return response({id:"unconfirmed"});}});
+  const redirect="https://example.github.io/GymTime/";
+  assert.equal(await client.signUp("person@example.com","password",redirect),false);
+  assert.equal(new URL(request.url).searchParams.get("redirect_to"),redirect);
+  assert.equal(JSON.parse(request.options.body).email,"person@example.com");
+});
 test("Expired session refreshes before RPC",async()=>{
   let t=1000;const calls=[];const client=new GymCloud(config,{storage:memory(),now:()=>t,fetcher:async(url,options)=>{
     calls.push({url,...options});return response(url.includes("grant_type=password")?token():url.includes("refresh_token")?token("two"):{group:null});

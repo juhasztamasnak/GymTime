@@ -47,8 +47,9 @@ export class GymCloud {
     if(!response.ok)throw new CloudError(data?.message||data?.msg||data?.error_description||"REQUEST_FAILED",response.status,data?.error_code||data?.code||"");
     return data;
   }
-  async signUp(email,password){
-    const data=await this.request("/auth/v1/signup",{email,password});
+  async signUp(email,password,redirectTo){
+    const path="/auth/v1/signup"+(redirectTo?"?redirect_to="+encodeURIComponent(redirectTo):"");
+    const data=await this.request(path,{email,password});
     if(data?.access_token){this.saveSession(data);return true;}
     return false;
   }

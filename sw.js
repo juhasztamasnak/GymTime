@@ -1,16 +1,25 @@
-const CACHE="gymtime-sprint3-v4";
+const CACHE="gymtime-sprint4-v1";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./model.js","./cloud.js","./cloud-ui.js","./cloud-config.js","./schedule.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
+const scope=new URL(self.registration.scope);
+const assetUrls=new Set(ASSETS.map(path=>new URL(path,scope).href));
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...assetUrls].map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("gymtime-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
-  if(event.request.method!=="GET"||new URL(event.request.url).origin!==self.location.origin)return;
-  event.respondWith(fetch(event.request).then(response=>{
-    const url=new URL(event.request.url);
-    if(response.ok && (event.request.mode==="navigate" || ASSETS.some(path=>new URL(path,self.registration.scope).href===url.href))){
-      const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(event.request,copy)).catch(()=>{}));
-    }
-    return response;
-  }).catch(async()=>await caches.match(event.request)||(event.request.mode==="navigate"?await caches.match("./index.html"):Response.error())));
+  if(event.request.method!=="GET")return;
+  const url=new URL(event.request.url);
+  const navigation=event.request.mode==="navigate"&&url.origin===scope.origin&&(url.pathname===scope.pathname||url.pathname===new URL("index.html",scope).pathname);
+  // Only serve the application shell. Never store external Supabase requests,
+  // auth callback URLs or arbitrary same-origin resources in the offline cache.
+  if(!assetUrls.has(url.href)&&!navigation)return;
+  const key=navigation?new URL("index.html",scope).href:url.href;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    try{
+      const response=await fetch(event.request,{cache:"no-cache"});
+      if(response.ok&&!url.search)await cache.put(key,response.clone()).catch(()=>{});
+      return response;
+    }catch{return await cache.match(key)||Response.error();}
+  })());
 });
 
 

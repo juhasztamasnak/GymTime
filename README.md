@@ -1,4 +1,4 @@
-# GymTime - Sprint 2
+# GymTime - Sprint 3
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
 
@@ -36,14 +36,39 @@ A felhős munkamenet a böngészőlap sessionStorage tárhelyén él, oldalfriss
 
 - Egy fiók egyszerre egy csoporthoz tartozhat; a tulajdonos 7 napos megosztható kódot készíthet és lecserélheti. Felhasználói e-mail-cím nem jelenik meg más csoporttagoknak.
 - A helyi demóprofil és az időpontok szándékosan elkülönülnek a felhős fióktól. A Sprint 1 jelölések nem kerülnek automatikusan fel a felhőbe.
-- Sprint 3: valódi közös elérhetőség, valós idejű frissítés, edzésidőpont véglegesítése.
+- Sprint 3: a felhős elérhetőségek, az élő frissítés és az edzésidőpontok véglegesítése elkészült.
 - Sprint 4: push értesítések és emlékeztetők.
 - Sprint 5: telefonos elfogadási tesztek, HTTPS-es éles üzemeltetés és finomhangolás.
+
+## Sprint 3 – egyszeri adatbázis-frissítés
+
+1. A már meglévő GymTime Supabase-projekt SQL Editorában nyiss egy új queryt.
+2. Másold be és futtasd a `supabase/sprint3.sql` teljes tartalmát. A Sprint 2 táblái és a meglévő fiókok megmaradnak. A Realtime publikációba csak a csoport változásjelzése kerül, nem a tagok adatai.
+3. Állítsd le az előző helyi szervert (Ctrl+C), indítsd újra a `start.cmd`-vel, majd frissítsd a böngészőt (Ctrl+F5).
+4. Jelentkezz be. Érvényes felhős konfiguráció esetén kijelentkezve a Csoport menü bejelentkezési űrlapja jelenik meg, nem a helyi demó. Sikeres bejelentkezés után az Időpontok menüben a valós közös elérhetőséget látod.
+
+Ha a 8080-as port foglalt, a Windows indító automatikusan keres egy szabad portot 8081 és 8089 között. Mindig a konzolban kiírt címet nyisd meg; új porton új bejelentkezés szükséges. A böngészőlap címe a Sprint 3 verziót jelzi.
+
+Az időpontok óránként, 06:00 és 21:00 között választhatók, magyarországi idő szerint. A jelölések fiókhoz és csoporthoz tartoznak; kilépéskor az adott tag jelölései törlődnek. Bármely jelenlegi csoporttag véglegesíthet és visszavonhat edzést a jövőbeli időpontoknál. Egy hétre több edzés is véglegesíthető. A véglegesítés nem jelent automatikus részvételi vállalást.
+
+Ha már lefuttattad a Sprint 3 eredeti SQL-fájlját, a minden csoporttagra vonatkozó véglegesítési jogosultsághoz elég a `supabase/sprint3-member-workouts.sql` fájlt egyszer lefuttatni a meglévő Supabase-projekt SQL Editorában. A mentett időpontokat ez nem módosítja.
+
+### Sprint 3 elfogadási teszt (két fiókkal)
+
+- A és B külön böngészőprofilban ugyanahhoz a csoporthoz csatlakozik.
+- A megjelöl egy jövőbeli órát. B oldalán frissítés nélkül megjelenik A neve, majd B is jelöli: mindkettőn két fő látható.
+- A heti rangsor a legtöbb elérhető tagot mutatja elsőként; B jelölést törölve a számláló csökken.
+- A és B egyaránt láthatja a véglegesítés gombot. B véglegesíthet, A visszavonhat és fordítva; a változás mindkettejüknél megjelenik.
+- A következő hét külön jelöléseket mutat. Oldalfrissítés után az adatok megmaradnak.
+- Internetkapcsolat nélkül az alkalmazás nem enged felhős mentést. Újracsatlakozáskor frissít; a WebSocket mellett 5 másodpercenkénti tartalék frissítés működik az előtérben.
+- B kilépése törli B jelöléseit. Másik csoport tagja nem láthatja és nem módosíthatja az eredeti csoport adatait. Kijelentkezés után csak a helyi demó látható.
+- Közvetlen RPC-próba: másik csoport UUID-jával, kilépett tagként vagy múltbeli időponttal a módosítás elutasítandó.
 
 ## Szerkezet
 
 - `index.html`, `styles.css`, `app.js`, `model.js`: helyi időpontdemó és PWA-felület.
 - `cloud.js`, `cloud-ui.js`, `cloud-config.js`: felhős REST-integráció, fiók/csoport UI és publikus konfiguráció.
 - `supabase/sprint2.sql`: adatmodell, RLS és jogosultsági RPC-k.
+- `supabase/sprint3.sql`, `schedule.js`: közös időpontok, véglegesített edzések, csoportszintű Realtime értesítés, rangsorolás.
 - `server.js`, `server-windows.ps1`: helyi kiszolgálók; nem éles backend.
 - `tests/`: logikai és mockolt HTTP-tesztek (valódi Supabase-kapcsolat nélkül).

@@ -1,4 +1,4 @@
-# GymTime - Sprint 3
+# GymTime - Sprint 3.1
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
 
@@ -37,8 +37,8 @@ A felhős munkamenet a böngészőlap sessionStorage tárhelyén él, oldalfriss
 - Egy fiók egyszerre egy csoporthoz tartozhat; a tulajdonos 7 napos megosztható kódot készíthet és lecserélheti. Felhasználói e-mail-cím nem jelenik meg más csoporttagoknak.
 - A helyi demóprofil és az időpontok szándékosan elkülönülnek a felhős fióktól. A Sprint 1 jelölések nem kerülnek automatikusan fel a felhőbe.
 - Sprint 3: a felhős elérhetőségek, az élő frissítés és az edzésidőpontok véglegesítése elkészült.
-- Sprint 4: push értesítések és emlékeztetők.
-- Sprint 5: telefonos elfogadási tesztek, HTTPS-es éles üzemeltetés és finomhangolás.
+- Sprint 4: HTTPS-es éles publikálás, telefonos PWA-telepítés és elfogadási tesztek.
+- Sprint 5: push értesítések és emlékeztetők.
 
 ## Sprint 3 – egyszeri adatbázis-frissítés
 
@@ -63,6 +63,14 @@ Ha már lefuttattad a Sprint 3 eredeti SQL-fájlját, a minden csoporttagra vona
 - Internetkapcsolat nélkül az alkalmazás nem enged felhős mentést. Újracsatlakozáskor frissít; a WebSocket mellett 5 másodpercenkénti tartalék frissítés működik az előtérben.
 - B kilépése törli B jelöléseit. Másik csoport tagja nem láthatja és nem módosíthatja az eredeti csoport adatait. Kijelentkezés után csak a helyi demó látható.
 - Közvetlen RPC-próba: másik csoport UUID-jával, kilépett tagként vagy múltbeli időponttal a módosítás elutasítandó.
+
+## Sprint 3.1 – kisebb időpontválasztó javítások
+
+1. Az első három Sprint SQL-frissítése után futtasd le egyszer a `supabase/sprint3-half-hour.sql` teljes tartalmát a Supabase SQL Editorban, **mielőtt az új felületen félórás időpontot jelölsz**. A meglévő egész órás jelölések, edzések, csoportok és tagságok megmaradnak. Friss telepítésnél a migrációt a `sprint3.sql` után futtasd; a korábbi `sprint3-member-workouts.sql`-t utána már ne futtasd újra.
+2. Indítsd újra a helyi kiszolgálót, és frissítsd az alkalmazást (Ctrl+F5). A Reggel és Napközben szakasz alapból összecsukott, érintéssel nyitható; az állapot a lapon belüli szinkronizálások és napváltások során megmarad.
+3. 06:00–16:00 között egész órák, 17:00–21:00 között félórás időpontok választhatók. Két csoporttaggal ellenőrizd a 17:30-as jelölést, véglegesítést és visszavonást, illetve a meglévő egész órás adatok megmaradását.
+
+A helyi kiszolgáló csak ezen a számítógépen érhető el. A telefonos használathoz a statikus PWA-fájlokat HTTPS-es tárhelyre kell telepíteni, ugyanazzal a Supabase publikus konfigurációval, és a Supabase Auth Site URL / átirányítási címeket a közzétett alkalmazás URL-jéhez igazítani. Ezután a telefon böngészőjéből nyitható meg és telepíthető a PWA.
 
 ## Szerkezet
 

@@ -23,6 +23,16 @@ test("Shared ranking excludes past slots and includes confirmation",()=>{
   assert.deepEqual(sharedRanking(null,start),[]);
   assert.deepEqual(slotPayload(snapshot,tuesday,19),{p_group:"group",p_day:"2026-12-15",p_hour:19});
 });
+test("Half-hour slots keep distinct availability, rankings and workout times",()=>{
+  const snap={...snapshot,availability:[...snapshot.availability,{day:"2026-12-14",hour:18.5,user_id:"a"}],workouts:[...snapshot.workouts,{day:"2026-12-14",hour:18.5}]};
+  assert.deepEqual(slotMembers(snap,monday,18.5).map(m=>m.id),["a"]);
+  assert.equal(ownAvailability(snap)["2026-12-14T18:30"],true);
+  assert.equal(hasWorkout(snap,monday,18.5),true);
+  assert.equal(canManageWorkout(snap,monday,18.5,new Date(2026,11,14,18,15)),true);
+  assert.equal(canManageWorkout(snap,monday,18.5,new Date(2026,11,14,18,30)),false);
+  assert.ok(sharedRanking(snap,start,new Date(2026,11,14,18,15)).some(item=>item.hour===18.5));
+  assert.deepEqual(slotPayload(snap,monday,18.5),{p_group:"group",p_day:"2026-12-14",p_hour:18.5});
+});
 test("Any current member may confirm or cancel a future workout, not an outsider",()=>{
   const now=new Date(2026,11,14,12);
   const member={...snapshot,self_id:"b",is_owner:false};

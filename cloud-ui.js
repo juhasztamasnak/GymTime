@@ -68,15 +68,17 @@ async function load(){dashboard=await cloud.rpc("gym_dashboard");}
 export function refreshCloudTeam(){if(cloud.signedIn)run(load);else{dashboard=null;render();}}
 export function setupCloudTeam(){
   render();
-  if (location.hash.includes("access_token=")||location.hash.includes("error_code=")){
+  const callback=new URLSearchParams(location.hash.slice(1));
+  if(callback.has("access_token")||callback.has("error_code")||callback.has("error")){
     history.replaceState(null,"",location.pathname+location.search);
-    message("Ellenőrizd az e-mailes megerősítést, majd jelentkezz be a fiókodba.");
+    if(callback.has("error_code")||callback.has("error"))message("A megerősítő link érvénytelen vagy lejárt. Próbálj újra regisztrálni vagy jelentkezz be.",true);
+    else message("E-mail-cím megerősítve. Jelentkezz be a fiókodba.");
   }
   $("cloud-auth").onsubmit=e=>{e.preventDefault();run(async()=>{await cloud.signIn($("cloud-email").value.trim(),$("cloud-password").value);$("cloud-password").value="";await load();},"Sikeres bejelentkezés.");};
   $("cloud-signup").onclick=()=>{
     if(!$("cloud-auth").reportValidity())return;
     run(async()=>{
-      const signed=await cloud.signUp($("cloud-email").value.trim(),$("cloud-password").value);
+      const signed=await cloud.signUp($("cloud-email").value.trim(),$("cloud-password").value,new URL("./",location.href).href);
       $("cloud-password").value="";
       if(signed){await load();return "Fiók létrehozva.";}
       return "Ha a regisztráció sikerült, ellenőrizd az e-mailjeidet, erősítsd meg a címedet, majd jelentkezz be.";

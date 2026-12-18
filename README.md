@@ -1,4 +1,4 @@
-# GymTime - Sprint 3.1
+# GymTime - Sprint 4
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
 
@@ -37,7 +37,7 @@ A felhős munkamenet a böngészőlap sessionStorage tárhelyén él, oldalfriss
 - Egy fiók egyszerre egy csoporthoz tartozhat; a tulajdonos 7 napos megosztható kódot készíthet és lecserélheti. Felhasználói e-mail-cím nem jelenik meg más csoporttagoknak.
 - A helyi demóprofil és az időpontok szándékosan elkülönülnek a felhős fióktól. A Sprint 1 jelölések nem kerülnek automatikusan fel a felhőbe.
 - Sprint 3: a felhős elérhetőségek, az élő frissítés és az edzésidőpontok véglegesítése elkészült.
-- Sprint 4: HTTPS-es éles publikálás, telefonos PWA-telepítés és elfogadási tesztek.
+- Sprint 4: HTTPS-es GitHub Pages publikálás, telefonos PWA-telepítés és elfogadási tesztek.
 - Sprint 5: push értesítések és emlékeztetők.
 
 ## Sprint 3 – egyszeri adatbázis-frissítés
@@ -70,7 +70,43 @@ Ha már lefuttattad a Sprint 3 eredeti SQL-fájlját, a minden csoporttagra vona
 2. Indítsd újra a helyi kiszolgálót, és frissítsd az alkalmazást (Ctrl+F5). A Reggel és Napközben szakasz alapból összecsukott, érintéssel nyitható; az állapot a lapon belüli szinkronizálások és napváltások során megmarad.
 3. 06:00–16:00 között egész órák, 17:00–21:00 között félórás időpontok választhatók. Két csoporttaggal ellenőrizd a 17:30-as jelölést, véglegesítést és visszavonást, illetve a meglévő egész órás adatok megmaradását.
 
-A helyi kiszolgáló csak ezen a számítógépen érhető el. A telefonos használathoz a statikus PWA-fájlokat HTTPS-es tárhelyre kell telepíteni, ugyanazzal a Supabase publikus konfigurációval, és a Supabase Auth Site URL / átirányítási címeket a közzétett alkalmazás URL-jéhez igazítani. Ezután a telefon böngészőjéből nyitható meg és telepíthető a PWA.
+A helyi kiszolgáló csak ezen a számítógépen érhető el. Telefonos használathoz kövesd a Sprint 4 lépéseit.
+
+## Sprint 4 – publikálás és mobilos telepítés
+
+Az alkalmazás statikus frontendje a GitHub Pages-en fut. Az adatbázis, a csoportok, a belépés és a szinkronizálás a meglévő Supabase-projektet használja. Ehhez a sprinthez nincs új SQL-migráció. A számítógépet nem kell bekapcsolva hagyni.
+
+### Egyszeri GitHub Pages-beállítás
+
+1. Nyisd meg a [GymTime Pages beállításait](https://github.com/juhasztamasnak/GymTime/settings/pages).
+2. A Build and deployment / Source mezőben válaszd a **Deploy from a branch** lehetőséget. A Sprint 4 ellenőrzéséhez válaszd a `sprint-4-mobile-pwa` ágat és a `/(root)` mappát, majd Save.
+3. Az Actions fülön várd meg a Pages build and deployment sikeres futását. A Pages beállításoknál ellenőrizd a tényleges címet és a HTTPS-t; a várt cím `https://juhasztamasnak.github.io/GymTime/`.
+4. A Sprint 4 elfogadása és main-be olvasztása után állítsd át a Pages forráságát `main`-re, ugyanazzal a `/(root)` mappával. Innentől az elfogadott frissítések automatikusan publikálódnak; a webcím változatlan.
+
+A repository és a Pages weboldal nyilvános, de az éles csoportadatokhoz Supabase-hitelesítés és tagság szükséges. A `cloud-config.js`-ben kizárólag publikus publishable key használható; valódi titkos kulcsot, jelszót vagy exportált felhasználói adatot ne tölts fel a repositoryba.
+
+### Egyszeri Supabase Auth-beállítás
+
+1. A meglévő GymTime projektben: Authentication → URL Configuration.
+2. Site URL: `https://juhasztamasnak.github.io/GymTime/` (ha a Pages másik címet mutat, azt használd).
+3. Redirect URLs: add hozzá ugyanezt a teljes címet a záró perjellel. Helyi teszteléshez add meg külön a tényleges localhost címet is, például `http://127.0.0.1:8080/` (másik port esetén annak címét).
+4. Mentsd. Az e-mailes megerősítés maradjon bekapcsolva. A meglévő fiókok és a Sprint 3.1 adatai változatlanok; az új webcímen egyszer újra be kell jelentkezni.
+
+### Telefonos telepítés
+
+- Android: Chrome-ban nyisd meg a Pages URL-jét, majd ⋮ → Alkalmazás telepítése / Hozzáadás a kezdőképernyőhöz. Ha elérhető, a GymTime Beállítások menüjében is megjelenik a telepítés gomb.
+- iPhone: Safariban nyisd meg a címet, Megosztás → Főképernyőhöz adás, majd erősítsd meg.
+- A telepített PWA ikonnal, önálló ablakban nyílik meg, alkalmazásbolt nélkül. A Beállításokban ellenőrizhető a verzió (0.4.0), és a publikus URL megosztható. A csatlakozáshoz a csoport meghívókódját külön kell átadni.
+- A bejelentkezési munkamenet továbbra is sessionStorage-ban él: a teljes alkalmazásbezárás után a böngészőtől függően ismét szükség lehet belépésre. Offline az alkalmazás felülete betölthető, de a közös időpontok mentéséhez internet kell.
+
+### Sprint 4 elfogadási teszt
+
+- Nyisd meg a Pages URL-jét telefonon mobilinternettel, kikapcsolt helyi szerver mellett. Ellenőrizd, hogy HTTPS-t használ és az alkalmazás betöltődik.
+- Telepítsd Androidra (és ha van, iPhone-ra), indítsd a kezdőképernyőről, és ellenőrizd a 0.4.0 verziót, a megjelenést, a görgetést és az alsó navigációt.
+- Jelentkezz be meglévő fiókkal, ellenőrizd a csapatot és a korábbi jelöléseket. Második telefonon vagy elkülönített böngészőben másik fiókkal jelöljetek/véglegesítsetek egy jövőbeli félórás időpontot.
+- Új fióknál a megerősítő e-mail a HTTPS-es GymTime oldalra vezessen vissza; utána jelentkezz be.
+- Repülőgép módban a korábban online betöltött PWA felülete megnyílik, felhős mentés nem lehetséges; internet visszakapcsolásakor az adatok frissülnek.
+- Későbbi publikálás után nyisd meg újra online az alkalmazást, és ellenőrizd az új verziót. A service worker frissítése és a böngésző gyorsítótára miatt rövid késés előfordulhat.
 
 ## Szerkezet
 

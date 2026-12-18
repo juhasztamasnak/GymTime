@@ -42,3 +42,10 @@
 .group-meta{margin-left:auto;color:var(--green);font-size:11px;text-transform:none;letter-spacing:0;white-space:nowrap}
 .group-chevron{width:12px;height:12px;font-size:0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 3px 4px;flex-shrink:0}
 .group-toggle[aria-expanded="true"] .group-chevron{transform:rotate(225deg);margin-bottom:0;margin-top:4px}
+/* Leave room for notches and the home indicator in installed mobile apps. */
+.topbar{padding-top:calc(20px + env(safe-area-inset-top,0px))}
+main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+#share-app{margin-top:10px}
+.app-version{text-align:center;font-size:12px}
+@media(max-width:680px){input{font-size:16px}.finish-slot{min-height:44px}}

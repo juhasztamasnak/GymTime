@@ -8,6 +8,7 @@ $assets = @{
   '/app.js' = 'app.js'
   '/model.js' = 'model.js'
   '/schedule.js' = 'schedule.js'
+  '/history.js' = 'history.js'
   '/push.js' = 'push.js'
   '/push-ui.js' = 'push-ui.js'
   '/cloud.js' = 'cloud.js'

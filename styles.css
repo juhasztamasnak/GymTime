@@ -83,3 +83,24 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 #history-scope{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
 .history-entry>p{margin:4px 0}.history-entry>strong{display:block}.history-entry .participation{padding-bottom:0}
 #history-more{margin-top:14px}
+.fold-card{margin:0 0 12px;padding:12px 14px}
+.fold-card>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;outline-offset:3px;overflow-wrap:anywhere}
+.fold-card>summary::-webkit-details-marker{display:none}
+.fold-card>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);margin:0 4px 5px auto;flex:none}
+.fold-card[open]>summary::after{transform:rotate(225deg);margin-bottom:0;margin-top:5px}
+.fold-card>summary:focus-visible{outline:2px solid var(--green);border-radius:8px}
+.fold-card>summary h2{margin:0;font-size:16px;line-height:1.35;min-width:0}
+.fold-card>summary>div{min-width:0}
+.fold-card>summary p{margin:3px 0 0;font-size:12px}
+.fold-card>summary .training-date{font-size:12px;margin:3px 0 0}
+.fold-meta{font-size:12px;color:var(--muted);font-weight:600;white-space:normal}
+.fold-card>summary>.fold-meta,.fold-card>summary>.cloud-badge{margin-left:auto;flex:none}
+.fold-card>summary:has(>.fold-meta)::after,.fold-card>summary:has(>.cloud-badge)::after{margin-left:3px}
+.fold-body{margin-top:12px}
+.fold-card[open]>summary{border-bottom:1px solid var(--line);padding-bottom:10px}
+.inner-fold{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:10px 0;padding:8px 12px}
+#cloud-group,#cloud-no-group{margin:0;padding:0;border:0}
+#cloud-invite{padding:8px 12px}
+#cloud-refresh{margin-top:0}
+.slot-legend{display:flex;justify-content:flex-end;margin-bottom:12px}
+.fold-card .slot-group:last-child{margin-bottom:0}

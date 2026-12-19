@@ -22,20 +22,23 @@
       <div class="intro"><div><p class="eyebrow">KÖZÖS EDZÉS</p><h1>Találjunk időpontot.</h1><p class="muted">Jelöld be, mikor érsz rá edzeni!</p></div></div>
       <div id="shared-empty" class="team-card" hidden><p id="shared-empty-text" class="muted"></p><button id="shared-retry" class="secondary">Frissítés</button><button id="shared-go-team" class="primary">Csoport megnyitása</button></div>
       <div id="shared-overview" hidden>
-        <section class="team-card shared-card"><h2>Véglegesített edzések</h2><div id="workouts"></div></section>
-        <section class="team-card shared-card"><h2>A hét legjobb időpontjai</h2><div id="shared-top"></div></section>
+        <details class="team-card shared-card fold-card"><summary><h2>Véglegesített edzések</h2><span id="workouts-count" class="fold-meta"></span></summary><div id="workouts" class="fold-body"></div></details>
+        <details class="team-card shared-card fold-card"><summary><h2>A hét legjobb időpontjai</h2><span id="shared-top-count" class="fold-meta"></span></summary><div id="shared-top" class="fold-body"></div></details>
       </div>
-      <section id="week-panel" class="week-panel" aria-label="Hét kiválasztása">
-        <div class="week-header"><button id="week-prev" class="icon-button" aria-label="Előző hét">‹</button><div><h2 id="week-title"></h2><button class="text-button" id="today">Mai nap</button></div><button id="week-next" class="icon-button" aria-label="Következő hét">›</button></div>
+      <details id="week-panel" class="week-panel fold-card" aria-label="Hét kiválasztása">
+        <summary><div><h2>Hét és nap kiválasztása</h2><span id="week-title" class="fold-meta"></span></div></summary>
+        <div class="fold-body week-header"><button id="week-prev" class="icon-button" aria-label="Előző hét">‹</button><button class="text-button" id="today">Mai nap</button><button id="week-next" class="icon-button" aria-label="Következő hét">›</button></div>
         <div id="days" class="days"></div>
-      </section>
-      <section id="training-panel" class="team-card training-card" hidden aria-labelledby="training-title">
-        <h2 id="training-title">Edzéstípusok</h2><p id="training-date" class="training-date"></p><p id="training-status" class="muted"></p>
+      </details>
+      <details id="training-panel" class="team-card training-card fold-card" hidden aria-labelledby="training-title">
+        <summary><div><h2 id="training-title">Edzéstípusok</h2><p id="training-date" class="training-date"></p></div></summary><p id="training-status" class="muted fold-body"></p>
         <div id="training-choices" class="training-choices" role="group" aria-label="Saját edzéstípusok"></div>
         <div id="training-people" class="training-people" aria-label="A csoport tervei"></div>
-      </section>
-      <div id="day-section" class="section-title"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div>
-      <div id="slots"></div>
+      </details>
+      <details id="day-panel" class="team-card fold-card" hidden>
+        <summary id="day-section"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div></summary>
+        <div class="fold-body"><div class="slot-legend"><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div><div id="slots"></div></div>
+      </details>
     </section>
     <section id="team-view" hidden>
       <p class="eyebrow">CSOPORT</p><h1>Edzőtársak</h1>
@@ -60,23 +63,21 @@
           <button id="cloud-recovery-cancel" type="button" class="secondary">Mégse</button>
         </form>
         <div id="cloud-account" hidden>
-          <div class="account-row"><div><small class="muted">Bejelentkezve</small><strong id="cloud-account-email"></strong></div><button id="cloud-logout" class="text-button">Kijelentkezés</button></div>
+          <details class="fold-card inner-fold"><summary><h2>Saját fiók</h2></summary><div class="fold-body account-row"><div><small class="muted">Bejelentkezve</small><strong id="cloud-account-email"></strong></div><button id="cloud-logout" class="text-button">Kijelentkezés</button></div>
           <form id="cloud-name-form" hidden><label for="cloud-name">Megjelenített név</label><div class="inline-field"><input id="cloud-name" maxlength="32" required autocomplete="nickname"><button class="secondary" type="submit">Mentés</button></div></form>
+          </details>
           <div id="cloud-no-group" hidden>
-            <form id="cloud-create-form"><label for="cloud-group-name">Új csapat neve</label><input id="cloud-group-name" maxlength="48" placeholder="Pl. Vasgyúrók" required><button class="primary" type="submit">Csoport létrehozása</button></form>
-            <div class="cloud-divider">vagy</div>
-            <form id="cloud-join-form"><label for="cloud-code">Meghívókód</label><input id="cloud-code" maxlength="32" placeholder="32 karakteres kód" required autocapitalize="off" spellcheck="false"><button class="secondary" type="submit">Csatlakozás</button></form>
+            <details class="fold-card inner-fold"><summary><h2>Csoport létrehozása</h2></summary><form id="cloud-create-form" class="fold-body"><label for="cloud-group-name">Új csapat neve</label><input id="cloud-group-name" maxlength="48" placeholder="Pl. Vasgyúrók" required><button class="primary" type="submit">Csoport létrehozása</button></form></details>
+            <details class="fold-card inner-fold"><summary><h2>Csatlakozás csoporthoz</h2></summary><form id="cloud-join-form" class="fold-body"><label for="cloud-code">Meghívókód</label><input id="cloud-code" maxlength="32" placeholder="32 karakteres kód" required autocapitalize="off" spellcheck="false"><button class="secondary" type="submit">Csatlakozás</button></form></details>
           </div>
           <div id="cloud-group" hidden>
-            <div class="cloud-heading"><h2 id="cloud-group-title"></h2><span id="cloud-member-count" class="cloud-badge"></span></div>
-            <div id="cloud-members"></div>
-            <div id="cloud-invite" hidden>
+            <details class="fold-card inner-fold"><summary><div><h2 id="cloud-group-title"></h2><span class="fold-meta">Csoporttagok</span></div><span id="cloud-member-count" class="cloud-badge"></span></summary><div id="cloud-members" class="fold-body"></div></details>
+            <details id="cloud-invite" class="fold-card inner-fold" hidden><summary><h2>Meghívókód</h2></summary><div class="fold-body">
               <label for="cloud-invite-code">Meghívókód megosztása</label><input id="cloud-invite-code" readonly spellcheck="false"><p id="cloud-expiry" class="muted"></p>
               <div class="inline-actions"><button class="primary" id="cloud-copy">Másolás</button><button class="secondary" id="cloud-rotate">Új kód</button></div>
-            </div>
-            <button id="cloud-leave" class="secondary" hidden>Kilépés a csoportból</button>
+            </div></details>
           </div>
-          <button id="cloud-refresh" class="secondary">Csoportadatok frissítése</button>
+          <details class="fold-card inner-fold"><summary><h2>Csoport kezelése</h2></summary><div class="fold-body"><button id="cloud-refresh" class="secondary">Csoportadatok frissítése</button><button id="cloud-leave" class="secondary" hidden>Kilépés a csoportból</button></div></details>
         </div>
       </div>
     </section>
@@ -84,12 +85,12 @@
       <h1>Edzésnapló</h1>
       <p class="muted" id="history-status" role="status"></p>
       <div id="history-content" hidden>
-        <section class="team-card"><h2>Heti célok</h2>
-          <div id="history-goals"></div>
+        <details class="team-card fold-card"><summary><h2>Heti célok</h2></summary>
+          <div id="history-goals" class="fold-body"></div>
           <form id="goal-form" class="goal-form"><label for="weekly-goal">Saját heti cél (edzés)</label><div class="inline-field"><input id="weekly-goal" type="number" min="1" max="14" required value="3"><button class="secondary" type="submit">Mentés</button></div></form>
-        </section>
-        <section class="team-card"><h2>Statisztikák</h2><label for="history-scope">Nézet</label><select id="history-scope"><option value="self">Saját</option><option value="group">Csoport</option></select><div id="history-stats" class="stats-grid"></div><h3>Edzéstípusok ebben a hónapban</h3><div id="history-types"></div><p class="muted">A bejelölt részvétel alapján, utólag javítható. A típusok a napi szavazatok eredményei.</p></section>
-        <section class="team-card"><h2>Korábbi edzések</h2><div id="history-list"></div><button id="history-more" class="secondary" hidden>További edzések</button></section>
+        </details>
+        <details class="team-card fold-card"><summary><h2>Statisztikák</h2></summary><div class="fold-body"><label for="history-scope">Nézet</label><select id="history-scope"><option value="self">Saját</option><option value="group">Csoport</option></select><div id="history-stats" class="stats-grid"></div><h3>Edzéstípusok ebben a hónapban</h3><div id="history-types"></div><p class="muted">A bejelölt részvétel alapján, utólag javítható. A típusok a napi szavazatok eredményei.</p></div></details>
+        <details class="team-card fold-card"><summary><h2>Korábbi edzések</h2></summary><div id="history-list" class="fold-body"></div><button id="history-more" class="secondary" hidden>További edzések</button></details>
       </div>
     </section>
     <section id="settings-view" hidden>

@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 let state;
 try {state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));} catch {state=normalizeState(null);}
 let selected=new Date(),start=weekStart(selected),view="schedule",installPrompt=null,toastTimer;
-const collapsedGroups=new Set(["morning","daytime"]);
+const collapsedGroups=new Set(["morning","daytime","evening"]);
 let snapshot=null, loadedWeek=null, loaded=false, stale=false, error="", actionError="", loading=false, queued=false, writing=false, epoch=0;
 let previouslySignedIn=cloud.signedIn;
 let historyData=null,historyLoading=false,historyStale=false,historyLimit=15,goalDirty=false,historyQueued=false;
@@ -51,7 +51,7 @@ function trainingSummary(snap,date){
   const leaders=leadingTrainingTypes(snap,date);
   return leaders.length?leaders.map(item=>item.label).join(" · ")+" ("+leaders[0].count+" szavazat"+(leaders.length>1?" típusonként":"")+")":"";
 }
-function jump(date,hour){selected=date;if(hour<11)collapsedGroups.delete("morning");else if(hour<16)collapsedGroups.delete("daytime");renderSchedule();$("day-section").scrollIntoView({block:"start",behavior:"smooth"});}
+function jump(date,hour){selected=date;collapsedGroups.delete(hour<11?"morning":hour<16?"daytime":"evening");$("day-panel").open=true;renderSchedule();$("day-section").scrollIntoView({block:"start",behavior:"smooth"});}
 function participation(snap,w,{past=false,disabled=false}={}){
   const panel=node("div","participation");
   if(!Array.isArray(snap.attendance)){panel.append(node("p","muted","A részvételkezelés még nem elérhető."));return panel;}
@@ -66,6 +66,7 @@ function participation(snap,w,{past=false,disabled=false}={}){
 }
 function renderOverview(snap){
   $("workouts").replaceChildren();$("shared-top").replaceChildren();
+  $("workouts-count").textContent=String(snap.workouts.length);
   if(!snap.workouts.length)$("workouts").append(node("p","muted","Ezen a héten még nincs véglegesített edzés."));
   for(const w of snap.workouts){
     const date=parseDay(w.day), card=node("div","workout-card"),row=node("button","shared-row");
@@ -76,6 +77,7 @@ function renderOverview(snap){
     row.onclick=()=>jump(date,w.hour);card.append(row,participation(snap,w,{past:isPast(date,w.hour),disabled:stale}));$("workouts").append(card);
   }
   const ranked=sharedRanking(snap,start);
+  $("shared-top-count").textContent=String(ranked.length);
   if(!ranked.length)$("shared-top").append(node("p","muted","Még senki nem jelölt szabad időpontot a hátralévő napokra."));
   for(const item of ranked){
     const row=node("button","shared-row");
@@ -117,7 +119,7 @@ function renderSchedule(){
   $("shared-retry").hidden=needsLogin||!error;
   $("shared-go-team").hidden=!needsLogin&&!loaded&&!error;
   $("shared-go-team").textContent=needsLogin?"Bejelentkezés":"Csoport megnyitása";
-  $("shared-overview").hidden=!snap;$("day-section").hidden=!ready;$("slots").hidden=!ready;
+  $("shared-overview").hidden=!snap;$("day-panel").hidden=!ready;
   renderTraining(ready&&snap?snap:null);
   if(!ready){$("slots").replaceChildren();$("workouts").replaceChildren();$("shared-top").replaceChildren();return;}
   if(snap)renderOverview(snap);
@@ -129,7 +131,7 @@ function renderSchedule(){
   for(const [id,label,hours] of groups){
     const section=node("section","slot-group"),heading=node("h3"),body=node("div","slot-group-body");
     body.id="slots-"+id;
-    if(id!=="evening"){
+    {
       const toggle=node("button","group-toggle"),title=node("span","",label),meta=node("span","group-meta"),arrow=node("span","group-chevron","⌄");
       arrow.setAttribute("aria-hidden","true");
       const marked=hours.filter(h=>availability[slotKey(selected,h)]).length;
@@ -139,7 +141,7 @@ function renderSchedule(){
       function syncGroup(){body.hidden=collapsedGroups.has(id);toggle.setAttribute("aria-expanded",String(!body.hidden));}
       toggle.onclick=()=>{if(collapsedGroups.has(id))collapsedGroups.delete(id);else collapsedGroups.add(id);syncGroup();};
       syncGroup();heading.append(toggle);
-    }else heading.textContent=label;
+    }
     section.append(heading,body);
     for(const hour of hours){
       const date=selected,chosen=Boolean(availability[slotKey(date,hour)]),past=isPast(date,hour),confirmed=hasWorkout(snap||null,date,hour);

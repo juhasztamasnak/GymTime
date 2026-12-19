@@ -20,21 +20,21 @@
     <div id="schedule-banner" class="demo-banner" role="status" hidden><span class="status-dot"></span><span id="schedule-status"></span></div>
     <section id="schedule-view">
       <div class="intro"><div><p class="eyebrow">KÖZÖS EDZÉS</p><h1>Találjunk időpontot.</h1><p class="muted">Jelöld be, mikor érsz rá edzeni!</p></div></div>
-      <section id="week-panel" class="week-panel" aria-label="Hét kiválasztása">
-        <div class="week-header"><button id="week-prev" class="icon-button" aria-label="Előző hét">‹</button><div><h2 id="week-title"></h2><button class="text-button" id="today">Mai nap</button></div><button id="week-next" class="icon-button" aria-label="Következő hét">›</button></div>
-        <div id="days" class="days"></div>
-      </section>
       <div id="shared-empty" class="team-card" hidden><p id="shared-empty-text" class="muted"></p><button id="shared-retry" class="secondary">Frissítés</button><button id="shared-go-team" class="primary">Csoport megnyitása</button></div>
       <div id="shared-overview" hidden>
         <section class="team-card shared-card"><h2>Véglegesített edzések</h2><div id="workouts"></div></section>
         <section class="team-card shared-card"><h2>A hét legjobb időpontjai</h2><div id="shared-top"></div></section>
       </div>
-      <div id="day-section" class="section-title"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div>
+      <section id="week-panel" class="week-panel" aria-label="Hét kiválasztása">
+        <div class="week-header"><button id="week-prev" class="icon-button" aria-label="Előző hét">‹</button><div><h2 id="week-title"></h2><button class="text-button" id="today">Mai nap</button></div><button id="week-next" class="icon-button" aria-label="Következő hét">›</button></div>
+        <div id="days" class="days"></div>
+      </section>
       <section id="training-panel" class="team-card training-card" hidden aria-labelledby="training-title">
-        <h2 id="training-title">Edzéstípusok</h2><p id="training-status" class="muted"></p>
+        <h2 id="training-title">Edzéstípusok</h2><p id="training-date" class="training-date"></p><p id="training-status" class="muted"></p>
         <div id="training-choices" class="training-choices" role="group" aria-label="Saját edzéstípusok"></div>
         <div id="training-people" class="training-people" aria-label="A csoport tervei"></div>
       </section>
+      <div id="day-section" class="section-title"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div>
       <div id="slots"></div>
     </section>
     <section id="team-view" hidden>

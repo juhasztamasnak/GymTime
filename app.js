@@ -67,12 +67,13 @@ function renderTraining(snap){
   panel.hidden=!snap;
   choices.replaceChildren();people.replaceChildren();
   if(!snap)return;
+  $("training-date").textContent=capitalize(fmt(selected,{weekday:"long",month:"long",day:"numeric"}));
   if(!Array.isArray(snap.training_preferences)){
     $("training-status").textContent="Az edzéstípusok még nem elérhetők.";return;
   }
   const day=dateKey(selected),past=day<dateKey(new Date()),rows=dailyTraining(snap,selected);
   const own=rows.find(row=>row.member.id===snap.self_id)?.types||[];
-  $("training-status").textContent=past?"Korábbi nap · csak megtekintés":"Mire szeretnél edzeni ezen a napon? Többet is választhatsz.";
+  $("training-status").textContent=past?"Korábbi nap · csak megtekintés":"Válaszd ki, mire edzenél ezen a napon. Többet is jelölhetsz; az összes aznapi időpontra érvényes.";
   for(const [type,label] of Object.entries(TRAINING_TYPES)){
     const active=own.includes(type),button=node("button","training-chip",label);
     button.type="button";button.setAttribute("aria-pressed",String(active));button.disabled=past||stale||writing;
@@ -99,7 +100,7 @@ function renderSchedule(){
   renderTraining(ready&&snap?snap:null);
   if(!ready){$("slots").replaceChildren();$("workouts").replaceChildren();$("shared-top").replaceChildren();return;}
   if(snap)renderOverview(snap);
-  $("day-title").textContent=capitalize(fmt(selected,{weekday:"long",month:"long",day:"numeric"}));
+  $("day-title").textContent="Időpontok – "+fmt(selected,{weekday:"short",month:"short",day:"numeric"});
   const availability=selection(),count=HOURS.filter(h=>availability[slotKey(selected,h)]).length;
   $("day-summary").textContent=(actionError|| (stale&&signed?error:"") || (count?count+" időpontot jelöltél meg.":"Még nincs megjelölt időpont."));
   $("slots").replaceChildren();

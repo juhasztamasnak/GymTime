@@ -15,6 +15,8 @@ test("Daily training shows multiple types per member and separates dates and mem
   assert.deepEqual(Object.values(TRAINING_TYPES),["Push","Pull","Láb","Mell","Hát","Váll","Bicepsz","Tricepsz"]);
   assert.deepEqual(dailyTraining(snap,monday).map(r=>[r.member.id,r.types]),[["a",["push","chest"]],["b",["pull"]],["c",[]]]);
   assert.deepEqual(dailyTraining(snap,tuesday).map(r=>r.types),[["legs"],[],[]]);
+  assert.deepEqual(dailyTraining(snap,new Date(2026,11,16,12)).map(r=>r.types),[[],[],[]]);
+  assert.deepEqual(dailyTraining(snap,monday)[0].types,["push","chest"]);
   assert.deepEqual(dailyTraining({...snap,training_preferences:votes.filter(v=>v.type!=="push")},monday)[0].types,["chest"]);
   assert.deepEqual(dailyTraining(snapshot,monday).map(r=>r.types),[[],[],[]]);
 });

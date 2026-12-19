@@ -56,6 +56,7 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 #push-panel .secondary{margin-top:10px}
 .training-card{margin:0 0 18px;padding:14px 16px}
 .training-card p{margin:5px 0 12px}
+.training-card .training-date{color:var(--green);font-weight:750;font-size:16px;margin:6px 0 5px}
 .training-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px}
 .training-chip{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-weight:650;color:var(--text);background:var(--bg)}
 .training-chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--ink)}

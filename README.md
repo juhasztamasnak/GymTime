@@ -11,6 +11,12 @@ Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjain
 
 A fiktív csoporttagok, a tesztértesítés gombja és a fejlesztési sprintjelölések eltűntek a felületről. A helyi, saját időpontválasztás felhős konfiguráció nélkül továbbra is működik, de nem generál edzőtársakat. A bejelentkezett profil neve a fiókban mentődik. A korábbi sprintspecifikus útmutatók alább történeti referencia; a 0.6.0 felülete eltérhet tőlük. Az éles értesítéseket véglegesítéssel/visszavonással lehet ellenőrizni a tesztgomb helyett.
 
+### Elfelejtett jelszó
+
+A bejelentkezési űrlapon add meg az e-mail-címed, majd válaszd az **Elfelejtettem a jelszavam** gombot. A levélben kapott hivatkozás az alkalmazás új jelszó űrlapjára vezet. Mentés után az új jelszóval jelentkezz be. A fiók és a csoportadatok megmaradnak.
+
+A Supabase Authentication / URL Configuration / Redirect URLs listáján engedélyezd az alkalmazás pontos URL-jét (pl. `http://127.0.0.1:8080/` helyi tesztelésnél, `https://juhasztamasnak.github.io/GymTime/` a publikált változathoz). Ha a helyi indító másik portot választ, azt a pontos címet add hozzá. A link megnyitásakor az azon a címen futó GymTime-nak már tartalmaznia kell az új jelszó űrlapot. A levelek kézbesítését a Supabase e-mail/SMTP beállításai határozzák meg. Nincs új SQL-migráció.
+
 ## Telepítés telefonra (Android és iOS)
 
 **[GymTime megnyitása](https://juhasztamasnak.github.io/GymTime/)** – ezt a linket küldd el az edzőtársaidnak.

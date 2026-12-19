@@ -1,10 +1,10 @@
 import {removeDevice} from "./push.js";
-import {GymCloud,normalizeInvite} from "./cloud.js";
+import {GymCloud,normalizeInvite,recoveryToken} from "./cloud.js";
 import {CLOUD_CONFIG} from "./cloud-config.js";
 
 export const cloud = new GymCloud(CLOUD_CONFIG);
 const $=id=>document.getElementById(id);
-let dashboard=null, busy=false;
+let dashboard=null, busy=false, recovery=null;
 export const cloudName=()=>dashboard?.name||"";
 const fmt=new Intl.DateTimeFormat("hu-HU",{dateStyle:"medium",timeStyle:"short"});
 const show=(id,visible)=>{$(id).hidden=!visible;};
@@ -21,12 +21,14 @@ const labels={
   email_not_confirmed:"Előbb erősítsd meg az e-mail-címedet.",
   over_email_send_rate_limit:"Túl sok e-mail-kérés. Próbáld újra később.",
   weak_password:"Válassz erősebb jelszót.",
+  same_password:"Az új jelszó legyen különböző a korábbitól.",
   user_already_exists:"Ehhez az e-mail-címhez már tartozik fiók."
 };
 function render(){
   const signed=cloud.signedIn, group=dashboard?.group;
   show("cloud-unconfigured",!cloud.configured);
-  show("cloud-auth",cloud.configured&&!signed);
+  show("cloud-auth",cloud.configured&&!signed&&!recovery);
+  show("cloud-recovery",cloud.configured&&!!recovery);
   show("cloud-account",signed);
   show("cloud-name-form",signed&&!!dashboard);
   show("cloud-no-group",signed&&!!dashboard&&!group);
@@ -68,13 +70,31 @@ async function run(action,success=""){
 async function load(){dashboard=await cloud.rpc("gym_dashboard");}
 export function refreshCloudTeam(){if(cloud.signedIn)run(load);else{dashboard=null;render();}}
 export function setupCloudTeam(){
-  render();
   const callback=new URLSearchParams(location.hash.slice(1));
+  recovery=recoveryToken(location.hash);
+  if(recovery){cloud.clearSession();dashboard=null;}
+  render();
   if(callback.has("access_token")||callback.has("error_code")||callback.has("error")){
     history.replaceState(null,"",location.pathname+location.search);
-    if(callback.has("error_code")||callback.has("error"))message("A megerősítő link érvénytelen vagy lejárt. Próbálj újra regisztrálni vagy jelentkezz be.",true);
+    if(recovery)message("Adj meg egy új, legalább 8 karakteres jelszót.");
+    else if(callback.has("error_code")||callback.has("error"))message("A link érvénytelen vagy lejárt. Kérj új linket vagy jelentkezz be.",true);
     else message("E-mail-cím megerősítve. Jelentkezz be a fiókodba.");
   }
+  $("cloud-forgot").onclick=()=>{
+    const email=$("cloud-email");if(!email.reportValidity())return;
+    run(async()=>{await cloud.requestPasswordReset(email.value.trim(),new URL("./",location.href).href);},"Ha létezik ilyen fiók, elküldtük a jelszó-visszaállító linket e-mailben.");
+  };
+  $("cloud-recovery").onsubmit=e=>{
+    e.preventDefault();const password=$("cloud-new-password").value;
+    if(password!==$("cloud-repeat-password").value){message("A két jelszó nem egyezik.",true);return;}
+    run(async()=>{
+      try{await cloud.resetPassword(recovery,password);}
+      catch(error){if(error.status===401||error.status===403){recovery=null;$("cloud-new-password").value="";$("cloud-repeat-password").value="";return "A link lejárt. Kérj új jelszó-visszaállító linket.";}throw error;}
+      recovery=null;$("cloud-new-password").value="";$("cloud-repeat-password").value="";
+      return "Jelszó megváltoztatva. Jelentkezz be az új jelszavaddal.";
+    });
+  };
+  $("cloud-recovery-cancel").onclick=()=>{recovery=null;$("cloud-new-password").value="";$("cloud-repeat-password").value="";render();message("");};
   $("cloud-auth").onsubmit=e=>{e.preventDefault();run(async()=>{await cloud.signIn($("cloud-email").value.trim(),$("cloud-password").value);$("cloud-password").value="";await load();},"Sikeres bejelentkezés.");};
   $("cloud-signup").onclick=()=>{
     if(!$("cloud-auth").reportValidity())return;

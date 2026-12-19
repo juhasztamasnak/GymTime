@@ -49,7 +49,15 @@
           <label for="cloud-password">Jelszó</label><input id="cloud-password" type="password" minlength="8" required autocomplete="current-password">
           <button type="submit" class="primary">Bejelentkezés</button>
           <button id="cloud-signup" type="button" class="secondary">Regisztráció</button>
+          <button id="cloud-forgot" type="button" class="text-button">Elfelejtettem a jelszavam</button>
           <p class="muted">Új fiókhoz legalább 8 karakteres jelszó szükséges. E-mailes megerősítés után jelentkezz be.</p>
+        </form>
+        <form id="cloud-recovery" hidden>
+          <h2>Új jelszó beállítása</h2>
+          <label for="cloud-new-password">Új jelszó</label><input id="cloud-new-password" type="password" minlength="8" required autocomplete="new-password">
+          <label for="cloud-repeat-password">Új jelszó ismét</label><input id="cloud-repeat-password" type="password" minlength="8" required autocomplete="new-password">
+          <button type="submit" class="primary">Jelszó mentése</button>
+          <button id="cloud-recovery-cancel" type="button" class="secondary">Mégse</button>
         </form>
         <div id="cloud-account" hidden>
           <div class="account-row"><div><small class="muted">Bejelentkezve</small><strong id="cloud-account-email"></strong></div><button id="cloud-logout" class="text-button">Kijelentkezés</button></div>

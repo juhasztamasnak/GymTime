@@ -33,6 +33,7 @@ function render(){
   show("cloud-name-form",signed&&!!dashboard);
   show("cloud-no-group",signed&&!!dashboard&&!group);
   show("cloud-group",signed&&!!group);
+  show("cloud-leave",signed&&!!group&&!group.is_owner);
   $("cloud-badge").textContent=!cloud.configured?"Nincs csatlakoztatva":signed?"Bejelentkezve":"Fiók szükséges";
   $("cloud-badge").classList.toggle("connected",signed);
   $("cloud-account-email").textContent=cloud.session?.email||"";

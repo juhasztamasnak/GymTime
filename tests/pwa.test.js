@@ -44,3 +44,10 @@ test("Hosted subpath works offline and auth URLs are not cached",async()=>{
   w.offline();assert.equal(await (await w.request("./","navigate")).text(),"network");
   assert.equal(await (await w.request("./app.js")).text(),scope+"app.js");
 });
+test("Windows start.cmd server serves every asset required by the PWA shell",async()=>{
+  const w=await worker();await w.lifecycle("install");
+  const server=await readFile(new URL("server-windows.ps1",root),"utf8");
+  const routes=new Set([...server.matchAll(/^\s*'(\/[^']*)'\s*=\s*'[^']+'/gm)].map(m=>m[1]));
+  for(const req of w.installed)assert.ok(routes.has("/"+req.url.slice(scope.length)),`Missing Windows server route: ${req.url}`);
+  assert.ok(routes.has("/sw.js"));
+});

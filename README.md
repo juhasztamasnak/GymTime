@@ -1,6 +1,18 @@
-# GymTime - 0.6.0
+# GymTime - 0.7.0
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
+
+## Sprint 7 – Részvétel, edzésnapló és heti célok
+
+1. A meglévő Supabase-projekt SQL Editorában futtasd le egyszer a `supabase/sprint7.sql` teljes tartalmát **a Sprint 6 után**. Az eddigi adatok megmaradnak; a régi véglegesített edzések résztvevői az aktuálisan tárolt elérhetőségekből kerülnek felvételre, ezért a múltbeli részvétel csak becslés.
+2. A részvételváltozás új értesítésszövegéhez frissítsd a meglévő `gym-push` Edge Functiont: a projektmappában futtasd a `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\copy-push-function.ps1` parancsot. A Dashboardban a meglévő function `index.ts` tartalmát cseréld a vágólap tartalmára, majd telepítsd. A Cron, a VAPID kulcsok és a secret beállítások változatlanok. A résztvevői emlékeztetőket az SQL már az új részvétel alapján kezeli; az Edge Function frissítése nélkül az új változásértesítés általános GymTime szöveggel érkezhet.
+3. Indítsd újra a `start.cmd`-vel, majd Ctrl+F5; a Beállításokban a 0.7.0 verzió látható.
+
+Véglegesítéskor az időpontra szavazók automatikusan résztvevők. Utólag a véglegesített edzés kártyáján saját részvétel lemondható vagy csatlakozás jelezhető. Ez nem változtatja meg az elérhetőségi jelölést. Újravéglegesítéskor az aktuális elérhetőség alapján új résztvevőlista készül. A többi csoporttag az „Edzés visszavonása és részvétel változása” értesítési beállítással kaphat jelzést. Egy már kézbesített értesítés nem vonható vissza.
+
+A **Napló** az aktuális és az előző 52 hét kezdési időpontján túli edzéseit mutatja. A részvételt automatikusan a végleges lista alapján számolja, utólag saját részvétel korrigálható. Mivel nincs időtartam vagy tényleges jelenlét-ellenőrzés, az adatok nem bizonyítják a megtartást. A visszavont edzések nem számítanak bele. Alapértelmezett heti cél 3, 1–14 között módosítható. A heti átlag az előző négy teljes hétre vonatkozik; a közös edzés legalább két résztvevőt jelent. A típusmegoszlás a napi legtöbb szavazatot kapott típusokat mutatja (holtversenyben több típus is számít). A jelenlegi csoport tagjainak adatai láthatók; kilépéssel a tagsághoz tartozó részvételi és céladatok törlődnek. A korábbi, már Sprint 7 előtt visszavont edzések nem állíthatók helyre.
+
+**Elfogadási teszt:** két tag jelöljön különböző elérhetőséget, majd véglegesítsetek egy jövőbeli félórás időpontot. Ellenőrizzétek az automatikus részvételt, a lemondást és utólagos csatlakozást, az elérhetőség változatlanságát, a másik telefonon megjelenő adatot és az értesítéseket. Ellenőrizzétek a heti cél mentését, az elmúlt edzés saját részvételének javítását, a statisztikák változását, és hogy egy visszavont edzés nem számít a célba. Más csoport illetve kijelentkezett felhasználó ne férjen hozzá. A helyi `node --test` tesztek nem futtatják az éles SQL-t és nem küldenek valódi push értesítést.
 
 ## Sprint 6 – Napi edzéstípusok és letisztított felület
 

@@ -1,3 +1,4 @@
+import {removeDevice} from "./push.js";
 import {GymCloud,normalizeInvite} from "./cloud.js";
 import {CLOUD_CONFIG} from "./cloud-config.js";
 
@@ -84,7 +85,7 @@ export function setupCloudTeam(){
       return "Ha a regisztráció sikerült, ellenőrizd az e-mailjeidet, erősítsd meg a címedet, majd jelentkezz be.";
     });
   };
-  $("cloud-logout").onclick=()=>run(async()=>{try{await cloud.signOut();}catch{return "Helyi kijelentkezés megtörtént; a szerver nem volt elérhető.";}finally{cloud.clearSession();dashboard=null;}},"Kijelentkeztél.");
+  $("cloud-logout").onclick=()=>run(async()=>{try{await removeDevice(cloud).catch(()=>{});await cloud.signOut();}catch{return "Helyi kijelentkezés megtörtént; a szerver nem volt elérhető.";}finally{cloud.clearSession();dashboard=null;}},"Kijelentkeztél.");
   $("cloud-name-form").onsubmit=e=>{e.preventDefault();run(async()=>{dashboard=await cloud.rpc("gym_set_name",{p_name:$("cloud-name").value.trim()});},"Név mentve.");};
   $("cloud-create-form").onsubmit=e=>{e.preventDefault();run(async()=>{dashboard=await cloud.rpc("gym_create_group",{p_name:$("cloud-group-name").value.trim()});$("cloud-group-name").value="";},"Csoport létrehozva.");};
   $("cloud-join-form").onsubmit=e=>{e.preventDefault();const code=normalizeInvite($("cloud-code").value);if(!code){message(labels.INVALID_INVITE,true);return;}run(async()=>{dashboard=await cloud.rpc("gym_join_group",{p_code:code});$("cloud-code").value="";},"Csatlakoztál a csoporthoz.");};

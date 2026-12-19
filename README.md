@@ -1,4 +1,4 @@
-# GymTime - Sprint 4
+# GymTime - Sprint 5
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
 
@@ -56,7 +56,7 @@ A felhős munkamenet a böngészőlap sessionStorage tárhelyén él, oldalfriss
 - A helyi demóprofil és az időpontok szándékosan elkülönülnek a felhős fióktól. A Sprint 1 jelölések nem kerülnek automatikusan fel a felhőbe.
 - Sprint 3: a felhős elérhetőségek, az élő frissítés és az edzésidőpontok véglegesítése elkészült.
 - Sprint 4: HTTPS-es GitHub Pages publikálás, telefonos PWA-telepítés és elfogadási tesztek.
-- Sprint 5: push értesítések és emlékeztetők.
+- Sprint 5: push értesítések és emlékeztetők (a lenti egyszeri felhős aktiválással).
 
 ## Sprint 3 – egyszeri adatbázis-frissítés
 
@@ -125,6 +125,46 @@ A repository és a Pages weboldal nyilvános, de az éles csoportadatokhoz Supab
 - Repülőgép módban a korábban online betöltött PWA felülete megnyílik, felhős mentés nem lehetséges; internet visszakapcsolásakor az adatok frissülnek.
 - Későbbi publikálás után nyisd meg újra online az alkalmazást, és ellenőrizd az új verziót. A service worker frissítése és a böngésző gyorsítótára miatt rövid késés előfordulhat.
 
+## Sprint 5 – Push értesítések (0.5.0)
+
+A Beállítások / Értesítések kártyán eszközönként engedélyezhetők az új és törölt közös edzések jelzései, az edzés előtti 30/60/120 perces emlékeztető, valamint a vasárnap 18:00-s heti egyeztetési emlékeztető. Az edzés előtti értesítés csak a véglegesített **és a saját elérhetőségnél bejelölt** időpontra jár. A heti jelzés minden azt bekapcsoló csoporttaghoz eljut.
+
+A webes frontend továbbra is GitHub Pages-en fut. A Supabase adatbázis az eseményeket sorba állítja, a Cron percenként hívja a `gym-push` Edge Functiont, amely a böngészők push szolgáltatásain át küldi ki az értesítéseket. Nem kell nyitva tartani a GymTime-ot vagy bekapcsolva hagyni a PC-t. A percenkénti ütemezés és a telefon internetkapcsolata miatt az érkezés késhet; a lejárt események nem kerülnek újraküldésre. A küldő legfeljebb háromszor próbálkozik átmeneti hibánál, a stabil értesítési tag csökkenti a duplikált megjelenítés esélyét. A lezárt események hét nap után törlődnek.
+
+### Egyszeri felhős aktiválás
+
+1. A meglévő Supabase projekt SQL Editorában futtasd le a `supabase/sprint5.sql` teljes tartalmát **a Sprint 3.1 migráció után**. Az edzések, csoportok, jelölések és fiókok megmaradnak.
+2. Helyben futtasd egyszer CMD-ben a `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\generate-push-keys.ps1` parancsot (Windows, Node.js nélkül). Alternatívaként Node.js esetén a `node scripts/generate-push-keys.mjs` parancs is használható. A terminálban lesz három új érték: `GYM_VAPID_PUBLIC`, `GYM_VAPID_PRIVATE`, `GYM_CRON_SECRET`. Ne másold be a két titkos értéket a chatbe, a repositoryba vagy frontendbe; őrizd őket biztonságosan. A VAPID kulcspárt később ne generáld újra szükségtelenül.
+3. A Supabase Edge Functions / Secrets beállításaiban hozd létre az előző három értéket a nevükkel, és a `GYM_VAPID_SUBJECT` értéket is, pl. `mailto:sajat-email-cimed@example.com` (a saját kapcsolattartási címeddel). A `SUPABASE_URL` és `SUPABASE_SERVICE_ROLE_KEY` beépített Edge Function környezeti változók.
+4. A Supabase SQL Editorában futtasd a következő SQL-t a **publikus** VAPID kulcs behelyettesítésével:
+
+   ```sql
+   insert into public.gym_push_config(singleton, public_key)
+   values (true, 'IDE_A_GYM_VAPID_PUBLIC_ERTEKE')
+   on conflict(singleton) do update set public_key=excluded.public_key;
+   ```
+
+5. Telepítsd a `gym-push` Edge Functiont. Node.js nélkül a Dashboard Edge Functions / Deploy a new function / Via Editor felületén hozz létre `gym-push` nevű függvényt. A GymTime mappájából futtasd CMD-ben a `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\copy-push-function.ps1` parancsot; ez a teljes függvénykódot a vágólapra másolja (titkok nélkül). Cseréld le a szerkesztőben az `index.ts` teljes tartalmát a vágólap tartalmára, telepítsd, majd a Details fülön kapcsold ki a beépített JWT ellenőrzést. A függvény saját Cron secret ellenőrzése aktív marad. Alternatívaként a Supabase CLI is használható. A projekt azonosítója a Dashboard projekt URL-jének `https://` utáni és `.supabase.co` előtti része. A CLI-t külön kell telepíteni, ha nincs a gépen; belépés után a GymTime mappájából futtasd:
+
+   ```powershell
+   supabase login
+   supabase functions deploy gym-push --project-ref SAJAT_PROJEKT_REF --no-verify-jwt
+   ```
+
+   A function nem nyilvános küldési API: a JWT-ellenőrzés helyett kizárólag a szerveroldali `x-gym-cron-secret` fejlécet fogadja el, és csak a sorba állított feladatokat dolgozza fel. A service role kulcs sosem kerül a kliensbe.
+6. A Supabase Vault felületén hozz létre két secretet: `gym_push_url` = `https://SAJAT_PROJEKT_REF.supabase.co/functions/v1/gym-push`, és `gym_push_cron_secret` = a 2. lépésben létrehozott **azonos** `GYM_CRON_SECRET`. Ezután futtasd a SQL Editorban a `supabase/sprint5-cron.sql` fájlt. Ellenőrizd a Cron / Jobs alatt a `gymtime-push-minute` feladatot, illetve az Edge Function naplóját. Ha a function 401-et ad, ellenőrizd a két cron secret egyezését. A Cron leállításához: `select cron.unschedule('gymtime-push-minute');`.
+7. Frissítsd a helyi alkalmazást (újraindítás + Ctrl+F5), vagy publikáld az elfogadott Sprint 5 verziót GitHub Pages-re. A Beállításokban ellenőrizd a 0.5.0 verziót, jelentkezz be, majd engedélyezd az értesítéseket. A kulcs csak az SQL-konfiguráció után válik elérhetővé. A tesztértesítés gomb valódi push küldést kezdeményez, nem helyi értesítést.
+
+### Telefonos elfogadási tesztek
+
+- Android Chrome és iOS 16.4+ (főképernyőn telepített PWA) külön eszközön: engedélyezés, tesztértesítés, alkalmazás bezárása, értesítésre koppintás. A tesztértesítés a következő Cron futáskor indul; a kézbesítés nem garantált azonnal.
+- Két csoporttag eltérő készüléken: jövőbeli félórás edzés véglegesítése, újra ugyanaz a művelet (ne legyen második esemény), majd visszavonása. Másik csoport tagja ne kapjon jelzést.
+- 30 perces emlékeztető bekapcsolása; jelölj be megfelelő jövőbeli időt, véglegesítsd, ellenőrizd az érkezést. A jelölés vagy edzés törlése esetén ne érkezzen későbbi emlékeztető. A heti emlékeztetőt valódi vasárnap 18:00-kor ellenőrizd.
+- Egyes értesítések kikapcsolása és mentése; teljes eszköz leiratkoztatása; kijelentkezés után az adott eszköz feliratkozása megszűnik, de az alkalmazás egyszerű bezárásakor megmarad.
+- Régi böngésző, elutasított engedély és offline helyzet esetén informatív állapot, az időpontszervezés továbbra is használható.
+
+A helyi `node --test` tesztek a payloadot, kliensoldali kódolást és a service worker működését mockolják. Az éles SQL, Edge Function és kézbesítés ellenőrzését a fentiek szerint kell elvégezni; a rendszer a szolgáltató állapotától és az eszköz beállításaitól függ. A beállítások eszközönként érvényesek; a csoporttagságot minden csoportos küldésnél ellenőrizzük.
+
 ## Szerkezet
 
 - `index.html`, `styles.css`, `app.js`, `model.js`: helyi időpontdemó és PWA-felület.
@@ -132,4 +172,5 @@ A repository és a Pages weboldal nyilvános, de az éles csoportadatokhoz Supab
 - `supabase/sprint2.sql`: adatmodell, RLS és jogosultsági RPC-k.
 - `supabase/sprint3.sql`, `schedule.js`: közös időpontok, véglegesített edzések, csoportszintű Realtime értesítés, rangsorolás.
 - `server.js`, `server-windows.ps1`: helyi kiszolgálók; nem éles backend.
+- `push.js`, `push-ui.js`, `supabase/sprint5.sql`, `supabase/functions/gym-push/`: feliratkozás, értesítési beállítások, eseménysor és push küldő.
 - `tests/`: logikai és mockolt HTTP-tesztek (valódi Supabase-kapcsolat nélkül).

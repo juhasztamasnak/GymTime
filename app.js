@@ -1,3 +1,4 @@
+import {setupPush,refreshPush} from "./push-ui.js";
 import {setupCloudTeam,refreshCloudTeam,cloud} from "./cloud-ui.js";
 import {STORAGE_KEY,HOURS,DEMO_MEMBERS,dateKey,addDays,weekStart,timeLabel,slotKey,normalizeState,toggleAvailability,demoMembers,rankedSlots,isPast} from "./model.js";
 import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime} from "./schedule.js";
@@ -168,7 +169,7 @@ function renderTeam(){
   }
 }
 function renderProfile(){$("profile-button").textContent=initials(state.name);$("profile-name").value=state.name;}
-function setView(next){view=next;for(const name of ["schedule","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule"){renderSchedule();if(cloud.signedIn)loadSchedule();}if(view==="team"){renderTeam();refreshCloudTeam();}if(view==="settings")renderProfile();window.scrollTo(0,0);}
+function setView(next){view=next;for(const name of ["schedule","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule"){renderSchedule();if(cloud.signedIn)loadSchedule();}if(view==="team"){renderTeam();refreshCloudTeam();}if(view==="settings"){renderProfile();refreshPush();}window.scrollTo(0,0);}
 function changeWeek(date){selected=date;const next=weekStart(selected);if(dateKey(next)!==dateKey(start)){start=next;actionError="";if(cloud.signedIn){loaded=false;stale=false;error="";loadSchedule();}}renderSchedule();}
 $("week-prev").onclick=()=>changeWeek(addDays(selected,-7));$("week-next").onclick=()=>changeWeek(addDays(selected,7));$("today").onclick=()=>changeWeek(new Date());
 $("shared-retry").onclick=()=>loadSchedule();$("shared-go-team").onclick=()=>setView("team");
@@ -203,6 +204,7 @@ window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){try{state=normaliz
 window.addEventListener("gym-cloud-change",()=>{
   const justSignedIn=cloud.signedIn&&!previouslySignedIn;
   previouslySignedIn=cloud.signedIn;
+  if(view==="settings")refreshPush();
   clearSchedule();
   if(justSignedIn){setView("schedule");return;}
   if(view==="schedule")renderSchedule();
@@ -214,4 +216,4 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloud.sig
 // The fallback also refreshes missed notifications and renews access tokens.
 setInterval(()=>{if(!document.hidden&&cloud.signedIn)loadSchedule();},5000);
 if("serviceWorker" in navigator && window.isSecureContext)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>console.warn("Az offline gyorsítótár nem érhető el."));
-setupCloudTeam();renderProfile();setView(cloud.configured&&!cloud.signedIn?"team":"schedule");
+setupCloudTeam();setupPush(cloud);renderProfile();setView(cloud.configured&&!cloud.signedIn?"team":"schedule");

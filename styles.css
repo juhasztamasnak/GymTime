@@ -49,3 +49,8 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 #share-app{margin-top:10px}
 .app-version{text-align:center;font-size:12px}
 @media(max-width:680px){input{font-size:16px}.finish-slot{min-height:44px}}
+.push-check{display:flex;align-items:center;gap:12px;padding:12px 0;margin:0;font-weight:600;border-bottom:1px solid var(--line)}
+.push-check input{width:20px;height:20px;accent-color:var(--green);flex:none;margin:0}
+#push-options label[for]{margin-top:16px}
+#push-reminder{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:44px}
+#push-panel .secondary{margin-top:10px}

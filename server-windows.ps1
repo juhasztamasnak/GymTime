@@ -8,6 +8,8 @@ $assets = @{
   '/app.js' = 'app.js'
   '/model.js' = 'model.js'
   '/schedule.js' = 'schedule.js'
+  '/push.js' = 'push.js'
+  '/push-ui.js' = 'push-ui.js'
   '/cloud.js' = 'cloud.js'
   '/cloud-ui.js' = 'cloud-ui.js'
   '/cloud-config.js' = 'cloud-config.js'
@@ -43,7 +45,7 @@ if ($null -eq $listener) {
 }
 $url = "http://127.0.0.1:$Port/"
 Write-Host ""
-Write-Host "GymTime Sprint 4 fut: $url" -ForegroundColor Green
+Write-Host "GymTime Sprint 5 fut: $url" -ForegroundColor Green
 Write-Host "Hagyd nyitva ezt az ablakot, amig hasznalod az alkalmazast."
 Write-Host "Leallitas: Ctrl+C"
 if (-not $NoBrowser) {

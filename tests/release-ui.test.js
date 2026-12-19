@@ -12,7 +12,7 @@ test("All direct UI references have a matching unique HTML id and retired contro
     assert.doesNotMatch(js,/Sprint [235]|Tesztértesítés|Helyi időpontdemó/);
   }
   assert.doesNotMatch(html,/Sprint \d|[Tt]esztértesítés|[Dd]emó|push-test/);
-  assert.match(html,/GymTime · 0\.7\.0/);
+  assert.match(html,/GymTime · 1\.0\.0/);
   assert.ok(ids.includes("training-choices")&&ids.includes("training-people"));
   assert.ok(html.indexOf('id="week-panel"')<html.indexOf('id="training-panel"'));
   assert.ok(html.indexOf('id="training-panel"')<html.indexOf('id="day-section"'));

@@ -1,12 +1,21 @@
-# GymTime - 0.7.0
+# GymTime - 1.0.0
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
+
+## v1.0.0 – Első stabil kiadás
+
+- Közös heti időpont-egyeztetés és edzések véglegesítése.
+- Napi edzéstípus-szavazás, részvétel, edzésnapló és heti célok.
+- Meghívókódos csoportok, Supabase-szinkronizálás és push emlékeztetők.
+- Android és iOS PWA, összecsukható felületi szakaszok.
+
+A Sprint 7-ről frissítőknek nincs új adatbázis-migráció vagy Edge Function módosítás. Az alábbi sprintleírások történeti és telepítési referenciák.
 
 ## Sprint 7 – Részvétel, edzésnapló és heti célok
 
 1. A meglévő Supabase-projekt SQL Editorában futtasd le egyszer a `supabase/sprint7.sql` teljes tartalmát **a Sprint 6 után**. Az eddigi adatok megmaradnak; a régi véglegesített edzések résztvevői az aktuálisan tárolt elérhetőségekből kerülnek felvételre, ezért a múltbeli részvétel csak becslés.
 2. A részvételváltozás új értesítésszövegéhez frissítsd a meglévő `gym-push` Edge Functiont: a projektmappában futtasd a `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\copy-push-function.ps1` parancsot. A Dashboardban a meglévő function `index.ts` tartalmát cseréld a vágólap tartalmára, majd telepítsd. A Cron, a VAPID kulcsok és a secret beállítások változatlanok. A résztvevői emlékeztetőket az SQL már az új részvétel alapján kezeli; az Edge Function frissítése nélkül az új változásértesítés általános GymTime szöveggel érkezhet.
-3. Indítsd újra a `start.cmd`-vel, majd Ctrl+F5; a Beállításokban a 0.7.0 verzió látható.
+3. Indítsd újra a `start.cmd`-vel, majd Ctrl+F5; a Beállításokban az aktuális verzió látható.
 
 Véglegesítéskor az időpontra szavazók automatikusan résztvevők. Utólag a véglegesített edzés kártyáján saját részvétel lemondható vagy csatlakozás jelezhető. Ez nem változtatja meg az elérhetőségi jelölést. Újravéglegesítéskor az aktuális elérhetőség alapján új résztvevőlista készül. A többi csoporttag az „Edzés visszavonása és részvétel változása” értesítési beállítással kaphat jelzést. Egy már kézbesített értesítés nem vonható vissza.
 

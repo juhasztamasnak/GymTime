@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime} from "../schedule.js";
+import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime,TRAINING_TYPES,dailyTraining,leadingTrainingTypes} from "../schedule.js";
 const start=new Date(2026,11,14,12), monday=start, tuesday=new Date(2026,11,15,12);
 const snapshot={
   group_id:"group",self_id:"a",is_owner:true,
@@ -9,6 +9,25 @@ const snapshot={
     {day:"2026-12-15",hour:19,user_id:"c"},{day:"2026-12-14",hour:8,user_id:"a"}],
   workouts:[{day:"2026-12-14",hour:18}]
 };
+test("Leading daily training votes handle ties, no votes, duplicate records and separate days",()=>{
+  const vote=(user_id,type,day="2026-12-14")=>({day,user_id,type});
+  const snap={...snapshot,training_preferences:[vote("a","push"),vote("a","push"),vote("b","push"),vote("a","chest"),vote("c","chest"),vote("b","pull"),vote("outsider","pull"),vote("a","legs","2026-12-15")]};
+  assert.deepEqual(leadingTrainingTypes(snap,monday),[{type:"push",label:"Push",count:2},{type:"chest",label:"Mell",count:2}]);
+  assert.deepEqual(leadingTrainingTypes(snap,tuesday),[{type:"legs",label:"Láb",count:1}]);
+  assert.deepEqual(leadingTrainingTypes(snap,new Date(2026,11,16,12)),[]);
+  assert.deepEqual(leadingTrainingTypes(snapshot,monday),[]);
+});
+test("Daily training shows multiple types per member and separates dates and member IDs",()=>{
+  const votes=[{day:"2026-12-14",user_id:"a",type:"chest"},{day:"2026-12-14",user_id:"a",type:"push"},{day:"2026-12-14",user_id:"b",type:"pull"},{day:"2026-12-15",user_id:"a",type:"legs"},{day:"2026-12-14",user_id:"outsider",type:"back"},{day:"2026-12-14",user_id:"a",type:"invalid"}];
+  const snap={...snapshot,training_preferences:votes};
+  assert.deepEqual(Object.values(TRAINING_TYPES),["Push","Pull","Láb","Mell","Hát","Váll","Bicepsz","Tricepsz"]);
+  assert.deepEqual(dailyTraining(snap,monday).map(r=>[r.member.id,r.types]),[["a",["push","chest"]],["b",["pull"]],["c",[]]]);
+  assert.deepEqual(dailyTraining(snap,tuesday).map(r=>r.types),[["legs"],[],[]]);
+  assert.deepEqual(dailyTraining(snap,new Date(2026,11,16,12)).map(r=>r.types),[[],[],[]]);
+  assert.deepEqual(dailyTraining(snap,monday)[0].types,["push","chest"]);
+  assert.deepEqual(dailyTraining({...snap,training_preferences:votes.filter(v=>v.type!=="push")},monday)[0].types,["chest"]);
+  assert.deepEqual(dailyTraining(snapshot,monday).map(r=>r.types),[[],[],[]]);
+});
 test("Shared slots count real members, including duplicate display names",()=>{
   assert.deepEqual(slotMembers(snapshot,monday,18).map(m=>m.id),["a","b"]);
   assert.deepEqual(slotMembers(snapshot,monday,20),[]);

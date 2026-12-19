@@ -27,6 +27,9 @@
 .shared-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-align:left}
 .shared-row:first-child{border-top:0}
 .shared-row strong{font-size:14px}
+.workout-details{display:flex;flex-direction:column;gap:4px;min-width:0}
+.workout-training{font-size:12px;color:var(--green);line-height:1.4;overflow-wrap:anywhere;white-space:normal}
+.shared-row:has(.workout-details){flex-wrap:wrap;gap:6px 12px}
 .confirmed-label,.ranking-count{color:var(--green);font-size:13px;font-weight:700;white-space:nowrap}
 .slot-row{margin-bottom:8px}
 .slot-row .slot{margin-bottom:0}
@@ -54,3 +57,15 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 #push-options label[for]{margin-top:16px}
 #push-reminder{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:44px}
 #push-panel .secondary{margin-top:10px}
+.training-card{margin:0 0 18px;padding:14px 16px}
+.training-card p{margin:5px 0 12px}
+.training-card .training-date{color:var(--green);font-weight:750;font-size:16px;margin:6px 0 5px}
+.training-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px}
+.training-chip{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-weight:650;color:var(--text);background:var(--bg)}
+.training-chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--ink)}
+.training-people:not(:empty){border-top:1px solid var(--line);margin-top:14px;padding-top:5px}
+.training-person{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.training-person:last-child{border-bottom:0}
+.training-person strong{font-size:14px;overflow-wrap:anywhere;min-width:0}
+.training-tags{display:flex;gap:5px;flex-wrap:wrap}
+.training-tag{font-size:12px;padding:3px 8px;background:#293b2c;border:1px solid #617b43;border-radius:20px;color:var(--green)}

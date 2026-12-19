@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {GymCloud,normalizeInvite,validConfig,SESSION_KEY,CloudError} from "../cloud.js";
+import {GymCloud,normalizeInvite,validConfig,SESSION_KEY,CloudError,recoveryToken} from "../cloud.js";
 const config={url:"https://test-project.supabase.co",publishableKey:"sb_publishable_test"};
 function memory(){const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};}
 function response(body,status=200){return new Response(body===null?null:JSON.stringify(body),{status,headers:{"Content-Type":"application/json"}});}
@@ -44,6 +44,27 @@ test("Signup redirects to the exact deployed subpath",async()=>{
   assert.equal(await client.signUp("person@example.com","password",redirect),false);
   assert.equal(new URL(request.url).searchParams.get("redirect_to"),redirect);
   assert.equal(JSON.parse(request.options.body).email,"person@example.com");
+});
+test("Password reset requests are anonymous and point at the current app",async()=>{
+  const calls=[],client=new GymCloud(config,{storage:memory(),fetcher:async(url,options)=>{calls.push({url,options});return response({});}});
+  const redirect="http://127.0.0.1:8080/";
+  await client.requestPasswordReset("person@example.com",redirect);
+  assert.equal(new URL(calls[0].url).pathname,"/auth/v1/recover");
+  assert.equal(new URL(calls[0].url).searchParams.get("redirect_to"),redirect);
+  assert.equal(calls[0].options.method,"POST");assert.equal(calls[0].options.headers.Authorization,undefined);
+  assert.deepEqual(JSON.parse(calls[0].options.body),{email:"person@example.com"});
+  assert.equal(client.signedIn,false);
+});
+test("Only recovery callbacks provide a token; password update uses it without persisting a session",async()=>{
+  assert.equal(recoveryToken("#type=recovery&access_token=recovery-token&refresh_token=ignored"),"recovery-token");
+  for(const hash of ["#type=signup&access_token=x","#type=recovery","#type=recovery&access_token=x&error=expired",""])assert.equal(recoveryToken(hash),null);
+  const storage=memory(),calls=[],client=new GymCloud(config,{storage,fetcher:async(url,options)=>{calls.push({url,options});return response({});}});
+  await assert.rejects(client.resetPassword(null,"new-password"),{message:"AUTH_REQUIRED"});
+  await client.resetPassword("recovery-token","new-password");
+  assert.equal(new URL(calls[0].url).pathname,"/auth/v1/user");
+  assert.equal(calls[0].options.method,"PUT");assert.equal(calls[0].options.headers.Authorization,"Bearer recovery-token");
+  assert.deepEqual(JSON.parse(calls[0].options.body),{password:"new-password"});
+  assert.equal(storage.getItem(SESSION_KEY),null);assert.equal(client.signedIn,false);
 });
 test("Expired session refreshes before RPC",async()=>{
   let t=1000;const calls=[];const client=new GymCloud(config,{storage:memory(),now:()=>t,fetcher:async(url,options)=>{

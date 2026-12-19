@@ -14,6 +14,11 @@ export function normalizeInvite(value) {
 export class CloudError extends Error {
   constructor(message, status=0, code="") { super(message); this.status=status; this.code=code; }
 }
+export function recoveryToken(hash){
+  const params=new URLSearchParams(hash.replace(/^#/,""));
+  if(params.get("type")!=="recovery"||params.has("error")||params.has("error_code"))return null;
+  return params.get("access_token")||null;
+}
 export class GymCloud {
   constructor(config, {fetcher=globalThis.fetch.bind(globalThis), storage, now=Date.now}={}) {
     this.config=config; this.fetcher=fetcher; this.now=now;
@@ -35,12 +40,12 @@ export class GymCloud {
     try{this.storage.setItem(SESSION_KEY,JSON.stringify(this.session));}catch{}
   }
   clearSession(){this.session=null;try{this.storage.removeItem(SESSION_KEY);}catch{}}
-  async request(path,body,token) {
+  async request(path,body,token,method="POST") {
     if(!this.configured)throw new CloudError("NOT_CONFIGURED");
     const headers={apikey:this.config.publishableKey,"Content-Type":"application/json"};
     if(token)headers.Authorization="Bearer "+token;
     let response;
-    try{response=await this.fetcher(this.base+path,{method:"POST",headers,body:JSON.stringify(body??{}),cache:"no-store",signal:globalThis.AbortSignal?.timeout?.(15000)});}
+    try{response=await this.fetcher(this.base+path,{method,headers,body:JSON.stringify(body??{}),cache:"no-store",signal:globalThis.AbortSignal?.timeout?.(15000)});}
     catch{throw new CloudError("NETWORK");}
     if(response.status===204)return null;
     const data=await response.json().catch(()=>null);
@@ -56,6 +61,13 @@ export class GymCloud {
   async signIn(email,password){
     const data=await this.request("/auth/v1/token?grant_type=password",{email,password});
     this.saveSession(data);
+  }
+  async requestPasswordReset(email,redirectTo){
+    await this.request("/auth/v1/recover?redirect_to="+encodeURIComponent(redirectTo),{email});
+  }
+  async resetPassword(accessToken,password){
+    if(!accessToken)throw new CloudError("AUTH_REQUIRED");
+    await this.request("/auth/v1/user",{password},accessToken,"PUT");
   }
   async refresh(){
     if(!this.session)throw new CloudError("AUTH_REQUIRED");

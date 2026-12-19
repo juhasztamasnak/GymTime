@@ -1,5 +1,19 @@
 import {HOURS,dateKey,addDays,isPast,timeLabel} from "./model.js";
 
+export const TRAINING_TYPES=Object.freeze({push:"Push",pull:"Pull",legs:"Láb",chest:"Mell",back:"Hát",shoulders:"Váll",biceps:"Bicepsz",triceps:"Tricepsz"});
+
+export function dailyTraining(snapshot,date){
+  const votes=(snapshot?.training_preferences||[]).filter(v=>v.day===dateKey(date));
+  return (snapshot?.members||[]).map(member=>({member,types:Object.keys(TRAINING_TYPES).filter(type=>votes.some(v=>v.user_id===member.id&&v.type===type))}));
+}
+
+export function leadingTrainingTypes(snapshot,date){
+  const rows=dailyTraining(snapshot,date);
+  const counts=Object.entries(TRAINING_TYPES).map(([type,label])=>({type,label,count:rows.filter(row=>row.types.includes(type)).length}));
+  const highest=Math.max(0,...counts.map(item=>item.count));
+  return highest?counts.filter(item=>item.count===highest):[];
+}
+
 export function slotMembers(snapshot,date,hour){
   if(!snapshot)return [];
   const ids=new Set(snapshot.availability.filter(a=>a.day===dateKey(date)&&a.hour===hour).map(a=>a.user_id));

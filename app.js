@@ -2,6 +2,7 @@ import {setupPush,refreshPush} from "./push-ui.js";
 import {setupCloudTeam,refreshCloudTeam,cloud,cloudName} from "./cloud-ui.js";
 import {STORAGE_KEY,HOURS,dateKey,addDays,weekStart,timeLabel,slotKey,normalizeState,toggleAvailability,isPast} from "./model.js";
 import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime,TRAINING_TYPES,dailyTraining,leadingTrainingTypes} from "./schedule.js";
+import {attendanceRows,historyStats} from "./history.js";
 const $=id=>document.getElementById(id);
 let state;
 try {state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));} catch {state=normalizeState(null);}
@@ -9,6 +10,7 @@ let selected=new Date(),start=weekStart(selected),view="schedule",installPrompt=
 const collapsedGroups=new Set(["morning","daytime"]);
 let snapshot=null, loadedWeek=null, loaded=false, stale=false, error="", actionError="", loading=false, queued=false, writing=false, epoch=0;
 let previouslySignedIn=cloud.signedIn;
+let historyData=null,historyLoading=false,historyStale=false,historyLimit=15,goalDirty=false,historyQueued=false;
 const fmt=(date,opts)=>new Intl.DateTimeFormat("hu-HU",opts).format(date);
 const capitalize=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function toast(message){$("toast").textContent=message;$("toast").classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("visible"),3000);}
@@ -50,16 +52,28 @@ function trainingSummary(snap,date){
   return leaders.length?leaders.map(item=>item.label).join(" · ")+" ("+leaders[0].count+" szavazat"+(leaders.length>1?" típusonként":"")+")":"";
 }
 function jump(date,hour){selected=date;if(hour<11)collapsedGroups.delete("morning");else if(hour<16)collapsedGroups.delete("daytime");renderSchedule();$("day-section").scrollIntoView({block:"start",behavior:"smooth"});}
+function participation(snap,w,{past=false,disabled=false}={}){
+  const panel=node("div","participation");
+  if(!Array.isArray(snap.attendance)){panel.append(node("p","muted","A részvételkezelés még nem elérhető."));return panel;}
+  const rows=attendanceRows(snap,w),own=rows.find(r=>r.member.id===snap.self_id);
+  for(const [status,label,cls] of [[true,past?"Részt vett":"Részt vesz","yes"],[false,past?"Nem vett részt":"Lemondta","no"],[null,"Nem jelezte","unknown"]]){
+    const names=rows.filter(r=>r.status===status).map(r=>r.member.name);
+    if(names.length)panel.append(node("p","attendance-"+cls,label+": "+names.join(", ")));
+  }
+  if(own){const attending=own.status===true,button=node("button","secondary attendance-action",past?(attending?"Nem vettem részt":"Részt vettem"):(attending?"Lemondom a részvételem":"Csatlakozom"));
+    button.disabled=disabled||writing;button.onclick=()=>mutate("gym_set_attendance",{p_group:snap.group_id,p_day:w.day,p_hour:w.hour,p_attending:!attending},"Részvétel mentve");panel.append(button);}
+  return panel;
+}
 function renderOverview(snap){
   $("workouts").replaceChildren();$("shared-top").replaceChildren();
   if(!snap.workouts.length)$("workouts").append(node("p","muted","Ezen a héten még nincs véglegesített edzés."));
   for(const w of snap.workouts){
-    const date=parseDay(w.day), row=node("button","shared-row");
+    const date=parseDay(w.day), card=node("div","workout-card"),row=node("button","shared-row");
     const details=node("span","workout-details"),summary=trainingSummary(snap,date);
     details.append(node("strong","",slotTitle(date,w.hour)));
     details.append(node("span","workout-training",summary?"Napi legtöbb szavazat: "+summary:"Még nincs edzéstípus-szavazat"));
     row.append(details,node("span","confirmed-label","✓ Véglegesítve"));
-    row.onclick=()=>jump(date,w.hour);$("workouts").append(row);
+    row.onclick=()=>jump(date,w.hour);card.append(row,participation(snap,w,{past:isPast(date,w.hour),disabled:stale}));$("workouts").append(card);
   }
   const ranked=sharedRanking(snap,start);
   if(!ranked.length)$("shared-top").append(node("p","muted","Még senki nem jelölt szabad időpontot a hátralévő napokra."));
@@ -163,7 +177,7 @@ function explain(e){
   return "Nem sikerült a felhős művelet. Próbáld újra.";
 }
 function clearSchedule(){
-  epoch++;snapshot=null;loadedWeek=null;loaded=false;stale=false;error="";actionError="";live.stop();
+  epoch++;snapshot=null;loadedWeek=null;loaded=false;stale=false;error="";actionError="";historyData=null;historyStale=false;goalDirty=false;historyLimit=15;live.stop();
 }
 async function loadSchedule(){
   if(!cloud.signedIn){clearSchedule();if(view==="schedule")renderSchedule();return;}
@@ -185,15 +199,63 @@ async function loadSchedule(){
   }
 }
 async function mutate(name,args,success){
-  if(writing||stale||!cloud.signedIn)return;
-  writing=true;actionError="";renderSchedule();
+  if(writing||(view==="history"?historyStale:stale)||!cloud.signedIn)return;
+  writing=true;actionError="";if(view==="history")renderHistory();else renderSchedule();
   const generation=epoch;
   try{await cloud.rpc(name,args);if(generation===epoch){toast(success);}}
   catch(e){if(generation===epoch){actionError=explain(e);toast(actionError);}}
-  finally{writing=false;queued=false;await loadSchedule();}
+  finally{writing=false;queued=false;await loadSchedule();if(view==="history")await loadHistory();}
 }
 function renderProfile(){const name=cloud.configured?cloudName():state.name;$("profile-button").textContent=initials(name)||"ÉN";$("profile-name").value=name;$("profile-form").hidden=cloud.configured&&!cloud.signedIn;$("local-storage-panel").hidden=cloud.configured;}
-function setView(next){view=next;for(const name of ["schedule","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule"){renderSchedule();if(cloud.signedIn)loadSchedule();}if(view==="team")refreshCloudTeam();if(view==="settings"){renderProfile();if(cloud.signedIn&&!cloudName())refreshCloudTeam();refreshPush();}window.scrollTo(0,0);}
+function renderHistory(){
+  const data=historyData;
+  $("history-content").hidden=!data||!cloud.signedIn;
+  $("history-status").textContent=!cloud.signedIn?"Jelentkezz be a napló megtekintéséhez.":historyStale?"A napló nem frissíthető. Ellenőrizd a kapcsolatot és a Sprint 7 adatbázis-frissítését.":!data?(historyLoading?"Betöltés…":"Csatlakozz egy edzőcsoporthoz."):"Az aktuális és az előző 52 hét edzései.";
+  if(!data||!cloud.signedIn)return;
+  const scope=$("history-scope").value==="group"?null:data.self_id;
+  const goals=$("history-goals");goals.replaceChildren();
+  for(const member of data.members){
+    const count=historyStats(data,member.id).weekly,row=node("div","goal-row"),bar=node("progress","goal-progress");
+    bar.max=member.goal;bar.value=Math.min(count,member.goal);bar.setAttribute("aria-label",member.name+" heti célja");
+    row.append(node("strong","",member.name+(member.id===data.self_id?" (Te)":"")),node("span","",count+" / "+member.goal),bar);goals.append(row);
+    if(member.id===data.self_id&&!goalDirty&&document.activeElement!==$("weekly-goal"))$("weekly-goal").value=member.goal;
+  }
+  $("weekly-goal").disabled=historyStale||writing;$("goal-form").querySelector("button").disabled=historyStale||writing;
+  const stats=historyStats(data,scope),grid=$("history-stats");grid.replaceChildren();
+  for(const [label,value] of [["Havi edzések",stats.monthly],["Heti átlag (elmúlt 4 teljes hét)",stats.average.toLocaleString("hu-HU")],["Közös edzések ebben a hónapban",stats.shared],["Egymást követő aktív hetek",stats.streak]]){
+    const tile=node("div","stat-tile");tile.append(node("strong","",String(value)),node("span","muted",label));grid.append(tile);
+  }
+  const types=$("history-types");types.replaceChildren();const counts={};
+  for(const w of data.workouts.filter(w=>!w.cancelled&&w.day.startsWith(data.today.slice(0,7))&&attendanceRows(data,w).some(r=>r.status===true&&(!scope||r.member.id===scope)))){
+    const leaders=leadingTrainingTypes(data,parseDay(w.day));
+    for(const item of leaders.length?leaders:[{label:"Nincs típus"}])counts[item.label]=(counts[item.label]||0)+1;
+  }
+  for(const [label,count] of Object.entries(counts).sort((a,b)=>b[1]-a[1])){const row=node("div","type-row"),bar=node("progress");bar.max=Math.max(1,stats.monthly);bar.value=count;row.append(node("span","",label),node("strong","",String(count)),bar);types.append(row);}
+  if(!types.children.length)types.append(node("p","muted","Még nincs edzés ebben a hónapban."));
+  const list=$("history-list");list.replaceChildren();
+  for(const w of data.workouts.slice(0,historyLimit)){
+    const card=node("article","history-entry"),date=parseDay(w.day),rows=attendanceRows(data,w),attending=rows.filter(r=>r.status===true).length;
+    card.append(node("strong","",fmt(date,{year:"numeric",month:"short",day:"numeric",weekday:"short"})+" · "+timeLabel(w.hour)),node("p",w.cancelled||!attending?"attendance-no":"attendance-yes",w.cancelled?"Visszavont edzés":attending?"Megtartottnak jelölve · "+attending+" fő":"Nincs jelzett résztvevő"));
+    const summary=trainingSummary(data,date);if(summary)card.append(node("p","workout-training",summary));
+    if(!w.cancelled)card.append(participation(data,w,{past:true,disabled:historyStale}));list.append(card);
+  }
+  if(!list.children.length)list.append(node("p","muted","Még nincsenek korábbi edzések."));
+  $("history-more").hidden=data.workouts.length<=historyLimit;
+}
+async function loadHistory(){
+  if(view!=="history")return;
+  if(!cloud.signedIn){historyData=null;renderHistory();return;}
+  if(historyLoading||writing){historyQueued=true;return;}
+  historyLoading=true;const generation=epoch;if(!historyData)renderHistory();
+  try{const data=await cloud.rpc("gym_history",{});if(generation===epoch&&cloud.signedIn){historyData=data;historyStale=false;}}
+  catch(e){if(generation===epoch)historyStale=true;}
+  finally{historyLoading=false;if(view==="history")renderHistory();if(historyQueued){historyQueued=false;loadHistory();}}
+}
+$("weekly-goal").oninput=()=>{goalDirty=true;};
+$("goal-form").onsubmit=async e=>{e.preventDefault();if(!historyData||historyStale)return;const value=Number($("weekly-goal").value);if(!Number.isInteger(value)||value<1||value>14)return;goalDirty=false;await mutate("gym_set_weekly_goal",{p_group:historyData.group_id,p_goal:value},"Heti cél mentve");};
+$("history-scope").onchange=renderHistory;
+$("history-more").onclick=()=>{historyLimit+=15;renderHistory();};
+function setView(next){view=next;for(const name of ["schedule","history","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule"){renderSchedule();if(cloud.signedIn)loadSchedule();}if(view==="history"){renderHistory();loadHistory();}if(view==="team")refreshCloudTeam();if(view==="settings"){renderProfile();if(cloud.signedIn&&!cloudName())refreshCloudTeam();refreshPush();}window.scrollTo(0,0);}
 function changeWeek(date){selected=date;const next=weekStart(selected);if(dateKey(next)!==dateKey(start)){start=next;actionError="";if(cloud.signedIn){loaded=false;stale=false;error="";loadSchedule();}}renderSchedule();}
 $("week-prev").onclick=()=>changeWeek(addDays(selected,-7));$("week-next").onclick=()=>changeWeek(addDays(selected,7));$("today").onclick=()=>changeWeek(new Date());
 $("shared-retry").onclick=()=>loadSchedule();$("shared-go-team").onclick=()=>setView("team");
@@ -233,12 +295,13 @@ window.addEventListener("gym-cloud-change",()=>{
   clearSchedule();
   if(justSignedIn){setView("schedule");return;}
   if(view==="schedule")renderSchedule();
+  if(view==="history"){renderHistory();loadHistory();}
   if(cloud.signedIn)loadSchedule();
 });
-window.addEventListener("online",()=>loadSchedule());
-window.addEventListener("offline",()=>{if(cloud.signedIn){stale=true;error="Nincs internetkapcsolat.";live.stop();if(view==="schedule")renderSchedule();}});
+window.addEventListener("online",()=>{loadSchedule();if(view==="history")loadHistory();});
+window.addEventListener("offline",()=>{if(cloud.signedIn){stale=true;historyStale=true;error="Nincs internetkapcsolat.";live.stop();if(view==="schedule")renderSchedule();if(view==="history")renderHistory();}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloud.signedIn)loadSchedule();});
 // The fallback also refreshes missed notifications and renews access tokens.
-setInterval(()=>{if(!document.hidden&&cloud.signedIn)loadSchedule();},5000);
+setInterval(()=>{if(!document.hidden&&cloud.signedIn){loadSchedule();if(view==="history")loadHistory();}},5000);
 if("serviceWorker" in navigator && window.isSecureContext)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>console.warn("Az offline gyorsítótár nem érhető el."));
 setupCloudTeam();setupPush(cloud);renderProfile();setView(cloud.configured&&!cloud.signedIn?"team":"schedule");

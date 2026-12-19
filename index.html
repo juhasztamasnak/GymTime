@@ -80,6 +80,18 @@
         </div>
       </div>
     </section>
+        <section id="history-view" hidden>
+      <h1>Edzésnapló</h1>
+      <p class="muted" id="history-status" role="status"></p>
+      <div id="history-content" hidden>
+        <section class="team-card"><h2>Heti célok</h2>
+          <div id="history-goals"></div>
+          <form id="goal-form" class="goal-form"><label for="weekly-goal">Saját heti cél (edzés)</label><div class="inline-field"><input id="weekly-goal" type="number" min="1" max="14" required value="3"><button class="secondary" type="submit">Mentés</button></div></form>
+        </section>
+        <section class="team-card"><h2>Statisztikák</h2><label for="history-scope">Nézet</label><select id="history-scope"><option value="self">Saját</option><option value="group">Csoport</option></select><div id="history-stats" class="stats-grid"></div><h3>Edzéstípusok ebben a hónapban</h3><div id="history-types"></div><p class="muted">A bejelölt részvétel alapján, utólag javítható. A típusok a napi szavazatok eredményei.</p></section>
+        <section class="team-card"><h2>Korábbi edzések</h2><div id="history-list"></div><button id="history-more" class="secondary" hidden>További edzések</button></section>
+      </div>
+    </section>
     <section id="settings-view" hidden>
       <p class="eyebrow">PROFIL</p><h1>Beállítások</h1>
       <form class="team-card" id="profile-form"><label for="profile-name">Megjelenített név</label><input id="profile-name" type="text" maxlength="32" required autocomplete="nickname"><button type="submit" class="primary">Mentés</button></form>
@@ -89,20 +101,20 @@
         <button id="push-enable" class="primary" hidden>Értesítések engedélyezése</button>
         <form id="push-options" hidden>
           <label class="push-check"><input id="push-confirmed" type="checkbox">Új véglegesített edzés</label>
-          <label class="push-check"><input id="push-cancelled" type="checkbox">Edzés visszavonása</label>
+          <label class="push-check"><input id="push-cancelled" type="checkbox">Edzés visszavonása és részvétel változása</label>
           <label for="push-reminder">Edzés előtti emlékeztető</label>
           <select id="push-reminder"><option value="0">Kikapcsolva</option><option value="30">30 perccel előtte</option><option value="60">60 perccel előtte</option><option value="120">120 perccel előtte</option></select>
-          <p class="muted">A bejelölt, véglegesített edzésekről kapsz emlékeztetőt.</p>
+          <p class="muted">Azokról a véglegesített edzésekről kapsz emlékeztetőt, amelyeken részt veszel.</p>
           <label class="push-check"><input id="push-weekly" type="checkbox">Heti egyeztetés (vasárnap 18:00)</label>
           <button type="submit" class="primary">Beállítások mentése</button>
         </form>
         <button id="push-disable" class="secondary" hidden>Értesítések kikapcsolása ezen az eszközön</button>
       </section>
       <div id="local-storage-panel" class="team-card"><h2>Adattárolás</h2><p class="muted">Az ezen az eszközön mentett saját időpontok nem szinkronizálódnak a csoporttal.</p><button id="reset" class="secondary">Helyi adatok törlése</button></div>
-      <p class="app-version muted">GymTime · 0.6.0</p>
+      <p class="app-version muted">GymTime · 0.7.0</p>
     </section>
   </main>
-  <nav class="bottom-nav" aria-label="Fő navigáció"><button data-view="schedule" class="active" aria-current="page"><span aria-hidden="true">▦</span>Időpontok</button><button data-view="team"><span aria-hidden="true">◉</span>Csoport</button><button data-view="settings"><span aria-hidden="true">⚙</span>Beállítások</button></nav>
+  <nav class="bottom-nav" aria-label="Fő navigáció"><button data-view="schedule" class="active" aria-current="page"><span aria-hidden="true">▦</span>Időpontok</button><button data-view="history"><span aria-hidden="true">▤</span>Napló</button><button data-view="team"><span aria-hidden="true">◉</span>Csoport</button><button data-view="settings"><span aria-hidden="true">⚙</span>Beállítások</button></nav>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

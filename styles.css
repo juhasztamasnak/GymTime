@@ -69,3 +69,17 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 .training-person strong{font-size:14px;overflow-wrap:anywhere;min-width:0}
 .training-tags{display:flex;gap:5px;flex-wrap:wrap}
 .training-tag{font-size:12px;padding:3px 8px;background:#293b2c;border:1px solid #617b43;border-radius:20px;color:var(--green)}
+.workout-card+.workout-card,.history-entry+.history-entry{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.participation{padding:8px 0;overflow-wrap:anywhere}
+.participation p{margin:3px 0;font-size:13px}
+.attendance-yes{color:var(--green)}.attendance-no{color:#ffb5ab}.attendance-unknown{color:var(--muted)}
+.attendance-action{margin-top:8px;font-size:13px;min-height:44px}
+.goal-row,.type-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 0;overflow-wrap:anywhere}
+.goal-row progress,.type-row progress{grid-column:1/-1;width:100%;height:9px;accent-color:var(--green)}
+.goal-form{margin-top:16px}.goal-form input{min-width:0}.goal-form button{width:auto}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.stat-tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.stat-tile strong{font-size:27px;color:var(--green);line-height:1.15}.stat-tile span{font-size:12px}
+#history-scope{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+.history-entry>p{margin:4px 0}.history-entry>strong{display:block}.history-entry .participation{padding-bottom:0}
+#history-more{margin-top:14px}

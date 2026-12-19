@@ -1,5 +1,5 @@
-const CACHE="gymtime-v0.6.0-r4";
-const ASSETS=["./","./index.html","./styles.css","./app.js","./model.js","./cloud.js","./cloud-ui.js","./cloud-config.js","./schedule.js","./push.js","./push-ui.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
+const CACHE="gymtime-v0.7.0-r1";
+const ASSETS=["./","./index.html","./styles.css","./app.js","./model.js","./cloud.js","./cloud-ui.js","./cloud-config.js","./schedule.js","./history.js","./push.js","./push-ui.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png"];
 const scope=new URL(self.registration.scope);
 const assetUrls=new Set(ASSETS.map(path=>new URL(path,scope).href));
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...assetUrls].map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())));

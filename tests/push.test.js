@@ -20,7 +20,7 @@ test("Only browser vendor HTTPS push endpoints are allowed",()=>{
 });
 test("Notification types, half-hour labels and stable deduplication tags",()=>{
   const job={id:"abc",day:"2026-12-20",hour:18.5};
-  for(const kind of ["confirmed","cancelled","reminder"])assert.match(notificationPayload({...job,kind}).body,/2026\.12\.20\. 18:30/);
+  for(const kind of ["confirmed","cancelled","reminder","attendance"])assert.match(notificationPayload({...job,kind}).body,/2026\.12\.20\. 18:30/);
   assert.equal(notificationPayload({...job,kind:"test"}).tag,"gymtime-abc");
   assert.match(notificationPayload({...job,kind:"weekly"}).body,/Jelöld/);
   assert.equal(classifyPushError({statusCode:410}),"gone");

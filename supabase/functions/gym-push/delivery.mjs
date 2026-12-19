@@ -9,7 +9,7 @@ export function allowedEndpoint(value) {
 export function notificationPayload(job){
   const hour=String(Math.floor(Number(job.hour))).padStart(2,"0")+":"+(Number(job.hour)%1?"30":"00");
   const date=String(job.day??"").replaceAll("-",".")+". "+hour;
-  const messages={confirmed:["Új közös edzés!",`${date} – véglegesített időpont.`],cancelled:["Elmarad az edzés",`${date} – az időpontot visszavonták.`],reminder:["Hamarosan edzés!",`${date} – ne felejtsd el a közös edzést.`],weekly:["Tervezzük meg a következő hetet!","Jelöld be, mikor érsz rá edzeni."],test:["GymTime tesztértesítés","Az értesítések működnek."]};
+  const messages={confirmed:["Új közös edzés!",`${date} – véglegesített időpont.`],cancelled:["Elmarad az edzés",`${date} – az időpontot visszavonták.`],attendance:["Változott a részvétel",`${date} - ellenőrizd az edzés résztvevőit.`],reminder:["Hamarosan edzés!",`${date} – ne felejtsd el a közös edzést.`],weekly:["Tervezzük meg a következő hetet!","Jelöld be, mikor érsz rá edzeni."],test:["GymTime tesztértesítés","Az értesítések működnek."]};
   const [title,body]=messages[job.kind]??["GymTime","Új értesítés érkezett."];
   return {title,body,tag:"gymtime-"+job.id};
 }

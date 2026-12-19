@@ -1,6 +1,5 @@
 export const STORAGE_KEY = "gymtime.v1";
 export const HOURS = [...Array.from({length:11}, (_,i) => i+6), ...Array.from({length:9}, (_,i) => 17+i/2)];
-export const DEMO_MEMBERS = [{name:"Ádám",initials:"Á",style:"demo0"},{name:"Balázs",initials:"B",style:"demo1"},{name:"Dani",initials:"D",style:"demo2"}];
 export function dateKey(date) {
   return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
 }
@@ -25,23 +24,6 @@ export function toggleAvailability(state,date,hour) {
   const key=slotKey(date,hour), availability={...state.availability};
   if (availability[key]) delete availability[key]; else availability[key]=true;
   return {...state,availability};
-}
-export function demoMembers(date,hour) {
-  const day=date.getDay(), seed=date.getDate()+date.getMonth()*11+date.getFullYear();
-  if (hour<8 || (hour>10 && hour<16) || hour>20) return [];
-  return DEMO_MEMBERS.filter((_,i)=>((seed+day*2+hour*(i+3)+i*7)%7)<(hour>=17&&hour<=19?5:2));
-}
-export function rankedSlots(state,start,now=new Date()) {
-  const result=[];
-  for(let i=0;i<7;i++) {
-    const date=addDays(start,i);
-    for(const hour of HOURS) {
-      if (isPast(date,hour,now)) continue;
-      const count=demoMembers(date,hour).length+Number(Boolean(state.availability[slotKey(date,hour)]));
-      if(count) result.push({date,hour,count});
-    }
-  }
-  return result.sort((a,b)=>b.count-a.count || a.date-b.date || a.hour-b.hour).slice(0,5);
 }
 export function isPast(date,hour,now=new Date()) {
   const dt=new Date(date);dt.setHours(Math.floor(hour),(hour%1)*60,0,0);return dt<=now;

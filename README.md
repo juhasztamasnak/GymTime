@@ -1,6 +1,15 @@
-# GymTime - Sprint 5
+# GymTime - 0.6.0
 
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
+
+## Sprint 6 – Napi edzéstípusok és letisztított felület
+
+1. A meglévő Supabase-projekt SQL Editorában futtasd le egyszer a `supabase/sprint6.sql` teljes tartalmát. A migráció új táblát és RPC-t hoz létre, a heti lekérdezést bővíti; a korábbi fiókok, időpontok, edzések és értesítési beállítások megmaradnak. Az Edge Function és Cron konfigurációját nem kell módosítani.
+2. Indítsd újra a helyi alkalmazást a `start.cmd`-vel, majd frissítsd (Ctrl+F5). A 0.6.0 verzió a Beállításokban ellenőrizhető.
+3. Bejelentkezve, csoporttagként válassz egy napot; az Edzéstípusok kártyán több típust is megjelölhetsz. Újbóli érintés törli az adott típust. A választások naphoz kötődnek, nem egy konkrét órához, és minden tag saját választásait módosíthatja. A megjelölés nem helyettesíti az időpont kiválasztását vagy véglegesítését.
+4. Két fiókkal ellenőrizd a többféle választást, törlést, eltérő napokat, név szerinti megjelenítést és a szinkronizálást; másik csoportból vagy kilépés után ne legyen hozzáférés. A múltbeli napok csak olvashatók. A 17:30-as időpontok, edzésvéglegesítés és értesítések továbbra is az eddigi módon működnek.
+
+A fiktív csoporttagok, a tesztértesítés gombja és a fejlesztési sprintjelölések eltűntek a felületről. A helyi, saját időpontválasztás felhős konfiguráció nélkül továbbra is működik, de nem generál edzőtársakat. A bejelentkezett profil neve a fiókban mentődik. A korábbi sprintspecifikus útmutatók alább történeti referencia; a 0.6.0 felülete eltérhet tőlük. Az éles értesítéseket véglegesítéssel/visszavonással lehet ellenőrizni a tesztgomb helyett.
 
 ## Telepítés telefonra (Android és iOS)
 

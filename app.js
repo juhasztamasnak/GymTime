@@ -1,7 +1,7 @@
 import {setupPush,refreshPush} from "./push-ui.js";
-import {setupCloudTeam,refreshCloudTeam,cloud} from "./cloud-ui.js";
-import {STORAGE_KEY,HOURS,DEMO_MEMBERS,dateKey,addDays,weekStart,timeLabel,slotKey,normalizeState,toggleAvailability,demoMembers,rankedSlots,isPast} from "./model.js";
-import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime} from "./schedule.js";
+import {setupCloudTeam,refreshCloudTeam,cloud,cloudName} from "./cloud-ui.js";
+import {STORAGE_KEY,HOURS,dateKey,addDays,weekStart,timeLabel,slotKey,normalizeState,toggleAvailability,isPast} from "./model.js";
+import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime,TRAINING_TYPES,dailyTraining} from "./schedule.js";
 const $=id=>document.getElementById(id);
 let state;
 try {state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));} catch {state=normalizeState(null);}
@@ -22,8 +22,9 @@ const selection=()=>cloud.signedIn?ownAvailability(current()||null):state.availa
 const live=new ScheduleRealtime(cloud,{onChange:()=>loadSchedule(),onStatus:()=>{if(view==="schedule")renderBanner();}});
 function renderBanner(){
   const signed=cloud.signedIn, snap=current(), el=$("schedule-banner");
+  el.hidden=!signed&&!cloud.configured;
   el.classList.toggle("live",Boolean(signed&&snap&&!stale&&live.live));
-  const status=!signed?(cloud.configured?"Sprint 3 · Bejelentkezés szükséges":"Helyi időpontdemó · nem valódi csoportadatok"):stale?"Nincs friss adat · módosítás letiltva":snap?snap.group_name+" · "+(live.live?"Élő szinkron":"Automatikus frissítés"):(error||(!loaded?"Csatlakozás…":"Nincs csatlakozott csoport"));
+  const status=!signed?"Bejelentkezés szükséges":stale?"Nincs friss adat · módosítás letiltva":snap?snap.group_name+" · "+(live.live?"Élő szinkron":"Automatikus frissítés"):(error||(!loaded?"Csatlakozás…":"Nincs csatlakozott csoport"));
   $("schedule-status").textContent=status;
 }
 function renderDays(){
@@ -61,6 +62,30 @@ function renderOverview(snap){
     row.onclick=()=>jump(item.date,item.hour);$("shared-top").append(row);
   }
 }
+function renderTraining(snap){
+  const panel=$("training-panel"),choices=$("training-choices"),people=$("training-people");
+  panel.hidden=!snap;
+  choices.replaceChildren();people.replaceChildren();
+  if(!snap)return;
+  if(!Array.isArray(snap.training_preferences)){
+    $("training-status").textContent="Az edzéstípusok még nem elérhetők.";return;
+  }
+  const day=dateKey(selected),past=day<dateKey(new Date()),rows=dailyTraining(snap,selected);
+  const own=rows.find(row=>row.member.id===snap.self_id)?.types||[];
+  $("training-status").textContent=past?"Korábbi nap · csak megtekintés":"Mire szeretnél edzeni ezen a napon? Többet is választhatsz.";
+  for(const [type,label] of Object.entries(TRAINING_TYPES)){
+    const active=own.includes(type),button=node("button","training-chip",label);
+    button.type="button";button.setAttribute("aria-pressed",String(active));button.disabled=past||stale||writing;
+    button.onclick=()=>mutate("gym_set_training_preference",{p_group:snap.group_id,p_day:day,p_type:type,p_selected:!active},active?"Edzéstípus törölve":"Edzéstípus mentve");
+    choices.append(button);
+  }
+  for(const {member,types} of rows.filter(row=>row.types.length)){
+    const row=node("div","training-person"),name=node("strong","",member.name+(member.id===snap.self_id?" (Te)":""));
+    const tags=node("div","training-tags");for(const type of types)tags.append(node("span","training-tag",TRAINING_TYPES[type]));
+    row.append(name,tags);people.append(row);
+  }
+  if(!people.children.length)people.append(node("p","muted","Még nincs megjelölt edzéstípus."));
+}
 function renderSchedule(){
   renderBanner();renderDays();
   const signed=cloud.signedIn,snap=current(), needsLogin=cloud.configured&&!signed,ready=!needsLogin&&(!signed||Boolean(snap));
@@ -71,6 +96,7 @@ function renderSchedule(){
   $("shared-go-team").hidden=!needsLogin&&!loaded&&!error;
   $("shared-go-team").textContent=needsLogin?"Bejelentkezés":"Csoport megnyitása";
   $("shared-overview").hidden=!snap;$("day-section").hidden=!ready;$("slots").hidden=!ready;
+  renderTraining(ready&&snap?snap:null);
   if(!ready){$("slots").replaceChildren();$("workouts").replaceChildren();$("shared-top").replaceChildren();return;}
   if(snap)renderOverview(snap);
   $("day-title").textContent=capitalize(fmt(selected,{weekday:"long",month:"long",day:"numeric"}));
@@ -95,7 +121,7 @@ function renderSchedule(){
     section.append(heading,body);
     for(const hour of hours){
       const date=selected,chosen=Boolean(availability[slotKey(date,hour)]),past=isPast(date,hour),confirmed=hasWorkout(snap||null,date,hour);
-      const members=snap?slotMembers(snap,date,hour).map(m=>({name:m.name,initials:initials(m.name),style:m.id===snap.self_id?"self":"demo"+(snap.members.indexOf(m)%3)})):demoMembers(date,hour);
+      const members=snap?slotMembers(snap,date,hour).map(m=>({name:m.name,initials:initials(m.name),style:m.id===snap.self_id?"self":"demo"+(snap.members.indexOf(m)%3)})):[];
       if(!snap&&chosen)members.unshift({name:state.name,initials:initials(state.name),style:"self"});
       const b=node("button","slot"+(chosen?" chosen":"")+(confirmed?" confirmed":""));
       b.disabled=signed?(past||stale||writing):past&&!chosen;
@@ -120,9 +146,10 @@ function renderSchedule(){
 }
 function explain(e){
   if(e.message==="NETWORK")return "Nincs internetkapcsolat. Próbáld újra.";
-  if(e.status===404||e.code==="PGRST202")return "A Sprint 3 adatbázisa még nincs telepítve. Futtasd a sprint3.sql fájlt a Supabase SQL Editorban.";
+  if(e.status===404||e.code==="PGRST202")return "A szolgáltatás jelenleg nem elérhető. Próbáld újra később.";
   if(e.message==="PAST_SLOT")return "Ez az időpont már elmúlt.";
-  if(e.message==="OWNER_REQUIRED")return "Futtasd a sprint3-member-workouts.sql frissítést a Supabase-ben.";
+  if(e.message==="OWNER_REQUIRED")return "Ehhez a művelethez nincs jogosultságod.";
+  if(e.message==="PAST_DAY")return "Ez a nap már elmúlt.";
   if(e.message==="GROUP_REQUIRED")return "Már nem vagy ennek a csoportnak a tagja.";
   return "Nem sikerült a felhős művelet. Próbáld újra.";
 }
@@ -156,26 +183,14 @@ async function mutate(name,args,success){
   catch(e){if(generation===epoch){actionError=explain(e);toast(actionError);}}
   finally{writing=false;queued=false;await loadSchedule();}
 }
-function renderTeam(){
-  $("members").replaceChildren();$("team-week").textContent=weekLabel();
-  for(const member of [{name:state.name,initials:initials(state.name),style:"self"},...DEMO_MEMBERS]){
-    const row=node("div","member");row.append(avatar(member),node("strong","",member.name),node("span","tag",member.style==="self"?"Te":"Demó"));$("members").append(row);
-  }
-  $("top-slots").replaceChildren();
-  const ranked=rankedSlots(state,start);
-  if(!ranked.length)$("top-slots").append(node("p","muted","Ezen a héten nincs hátralévő időpont."));
-  for(const item of ranked){
-    const row=node("div","top-slot");row.append(node("strong","",slotTitle(item.date,item.hour)),node("span","",item.count+"/4 fő"));$("top-slots").append(row);
-  }
-}
-function renderProfile(){$("profile-button").textContent=initials(state.name);$("profile-name").value=state.name;}
-function setView(next){view=next;for(const name of ["schedule","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule"){renderSchedule();if(cloud.signedIn)loadSchedule();}if(view==="team"){renderTeam();refreshCloudTeam();}if(view==="settings"){renderProfile();refreshPush();}window.scrollTo(0,0);}
+function renderProfile(){const name=cloud.configured?cloudName():state.name;$("profile-button").textContent=initials(name)||"ÉN";$("profile-name").value=name;$("profile-form").hidden=cloud.configured&&!cloud.signedIn;$("local-storage-panel").hidden=cloud.configured;}
+function setView(next){view=next;for(const name of ["schedule","team","settings"]){$(name+"-view").hidden=name!==view;const b=document.querySelector('[data-view="'+name+'"]');b.classList.toggle("active",name===view);if(name===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}if(view==="schedule"){renderSchedule();if(cloud.signedIn)loadSchedule();}if(view==="team")refreshCloudTeam();if(view==="settings"){renderProfile();if(cloud.signedIn&&!cloudName())refreshCloudTeam();refreshPush();}window.scrollTo(0,0);}
 function changeWeek(date){selected=date;const next=weekStart(selected);if(dateKey(next)!==dateKey(start)){start=next;actionError="";if(cloud.signedIn){loaded=false;stale=false;error="";loadSchedule();}}renderSchedule();}
 $("week-prev").onclick=()=>changeWeek(addDays(selected,-7));$("week-next").onclick=()=>changeWeek(addDays(selected,7));$("today").onclick=()=>changeWeek(new Date());
 $("shared-retry").onclick=()=>loadSchedule();$("shared-go-team").onclick=()=>setView("team");
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $("profile-button").onclick=()=>setView("settings");
-$("profile-form").onsubmit=e=>{e.preventDefault();const name=$("profile-name").value.trim();if(!name){toast("Adj meg egy nevet.");return;}if(save({...state,name})){renderProfile();toast("Profil mentve");}};
+$("profile-form").onsubmit=async e=>{e.preventDefault();const name=$("profile-name").value.trim();if(!name){toast("Adj meg egy nevet.");return;}if(cloud.configured){if(!cloud.signedIn)return;const button=e.currentTarget.querySelector("button");button.disabled=true;try{await cloud.rpc("gym_set_name",{p_name:name});toast("Profil mentve");refreshCloudTeam();}catch(err){toast(explain(err));}finally{button.disabled=false;}}else if(save({...state,name})){renderProfile();toast("Profil mentve");}};
 $("reset").onclick=()=>{if(confirm("Törlöd a helyi profilodat és az összes kijelölt időpontot?")&&save(normalizeState(null))){renderProfile();toast("Helyi adatok törölve");}};
 const standalone=window.matchMedia("(display-mode: standalone)");
 let installed=standalone.matches||navigator.standalone===true;
@@ -200,10 +215,11 @@ $("share-app").onclick=async()=>{
   }catch(e){if(e.name!=="AbortError")toast("A címet a böngészőből is megoszthatod.");}
 };
 renderInstall();
-window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){try{state=normalizeState(JSON.parse(e.newValue));renderProfile();if(view==="schedule")renderSchedule();if(view==="team")renderTeam();}catch{}}});
+window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){try{state=normalizeState(JSON.parse(e.newValue));renderProfile();if(view==="schedule")renderSchedule();}catch{}}});
 window.addEventListener("gym-cloud-change",()=>{
   const justSignedIn=cloud.signedIn&&!previouslySignedIn;
   previouslySignedIn=cloud.signedIn;
+  renderProfile();
   if(view==="settings")refreshPush();
   clearSchedule();
   if(justSignedIn){setView("schedule");return;}

@@ -17,7 +17,7 @@
 <body>
   <header class="topbar"><div class="brand"><span class="logo" aria-hidden="true">▰</span><span>Gym<span class="accent">Time</span></span></div><button id="profile-button" class="avatar self" aria-label="Profil beállítása">ÉN</button></header>
   <main>
-    <div id="schedule-banner" class="demo-banner" role="status"><span class="status-dot"></span><span id="schedule-status">Helyi időpontdemó</span></div>
+    <div id="schedule-banner" class="demo-banner" role="status" hidden><span class="status-dot"></span><span id="schedule-status"></span></div>
     <section id="schedule-view">
       <div class="intro"><div><p class="eyebrow">KÖZÖS EDZÉS</p><h1>Találjunk időpontot.</h1><p class="muted">Jelöld be, mikor érsz rá edzeni!</p></div></div>
       <section id="week-panel" class="week-panel" aria-label="Hét kiválasztása">
@@ -30,6 +30,11 @@
         <section class="team-card shared-card"><h2>A hét legjobb időpontjai</h2><div id="shared-top"></div></section>
       </div>
       <div id="day-section" class="section-title"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div>
+      <section id="training-panel" class="team-card training-card" hidden aria-labelledby="training-title">
+        <h2 id="training-title">Edzéstípusok</h2><p id="training-status" class="muted"></p>
+        <div id="training-choices" class="training-choices" role="group" aria-label="Saját edzéstípusok"></div>
+        <div id="training-people" class="training-people" aria-label="A csoport tervei"></div>
+      </section>
       <div id="slots"></div>
     </section>
     <section id="team-view" hidden>
@@ -38,7 +43,7 @@
       <div id="cloud-panel" class="team-card cloud-card" aria-busy="false">
         <div class="cloud-heading"><h2>Felhős csoport</h2><span id="cloud-badge" class="cloud-badge">Nincs csatlakoztatva</span></div>
         <p id="cloud-message" class="cloud-message muted" role="status" aria-live="polite"></p>
-        <div id="cloud-unconfigured" hidden><p class="muted">A beállításhoz Supabase-projekt szükséges. A helyi demó ettől függetlenül használható.</p></div>
+        <div id="cloud-unconfigured" hidden><p class="muted">A közös időpontok jelenleg nem elérhetők. A saját időpontjaidat ettől függetlenül jelölheted.</p></div>
         <form id="cloud-auth" hidden>
           <label for="cloud-email">E-mail-cím</label><input id="cloud-email" type="email" required autocomplete="email" maxlength="254">
           <label for="cloud-password">Jelszó</label><input id="cloud-password" type="password" minlength="8" required autocomplete="current-password">
@@ -48,7 +53,7 @@
         </form>
         <div id="cloud-account" hidden>
           <div class="account-row"><div><small class="muted">Bejelentkezve</small><strong id="cloud-account-email"></strong></div><button id="cloud-logout" class="text-button">Kijelentkezés</button></div>
-          <form id="cloud-name-form" hidden><label for="cloud-name">Csoportban látható neved</label><div class="inline-field"><input id="cloud-name" maxlength="32" required autocomplete="nickname"><button class="secondary" type="submit">Mentés</button></div></form>
+          <form id="cloud-name-form" hidden><label for="cloud-name">Megjelenített név</label><div class="inline-field"><input id="cloud-name" maxlength="32" required autocomplete="nickname"><button class="secondary" type="submit">Mentés</button></div></form>
           <div id="cloud-no-group" hidden>
             <form id="cloud-create-form"><label for="cloud-group-name">Új csapat neve</label><input id="cloud-group-name" maxlength="48" placeholder="Pl. Vasgyúrók" required><button class="primary" type="submit">Csoport létrehozása</button></form>
             <div class="cloud-divider">vagy</div>
@@ -66,14 +71,10 @@
           <button id="cloud-refresh" class="secondary">Csoportadatok frissítése</button>
         </div>
       </div>
-      <div id="demo-team">
-        <p class="muted">Helyi időpontdemó, nem valódi csoportadatok.</p>
-      <div class="team-card"><h2>Edzőcsapat</h2><p class="muted">1 helyi profil · 3 demótag</p><div id="members"></div></div>
-      <div class="team-card"><h2>A hét legjobb időpontjai</h2><p class="muted" id="team-week"></p><div id="top-slots"></div></div></div>
     </section>
     <section id="settings-view" hidden>
       <p class="eyebrow">PROFIL</p><h1>Beállítások</h1>
-      <form class="team-card" id="profile-form"><label for="profile-name">Helyi demóban megjelenített név</label><input id="profile-name" type="text" maxlength="32" required autocomplete="nickname"><button type="submit" class="primary">Mentés</button></form>
+      <form class="team-card" id="profile-form"><label for="profile-name">Megjelenített név</label><input id="profile-name" type="text" maxlength="32" required autocomplete="nickname"><button type="submit" class="primary">Mentés</button></form>
       <div class="team-card"><h2>Telepítés</h2><p id="install-status" class="muted" role="status">Ellenőrzés…</p><div id="install-help"><p class="muted"><strong>Android (Chrome):</strong> ⋮ → Alkalmazás telepítése vagy Hozzáadás a kezdőképernyőhöz.</p><p class="muted"><strong>iPhone (Safari):</strong> Megosztás → Főképernyőhöz adás.</p></div><button id="install" class="primary" hidden>GymTime telepítése</button><button id="share-app" class="secondary" hidden>Alkalmazás linkjének megosztása</button></div>
       <section class="team-card" id="push-panel" hidden>
         <h2>Értesítések</h2><p id="push-status" class="muted" role="status" aria-live="polite">Ellenőrzés…</p>
@@ -86,12 +87,11 @@
           <p class="muted">A bejelölt, véglegesített edzésekről kapsz emlékeztetőt.</p>
           <label class="push-check"><input id="push-weekly" type="checkbox">Heti egyeztetés (vasárnap 18:00)</label>
           <button type="submit" class="primary">Beállítások mentése</button>
-          <button type="button" id="push-test" class="secondary">Tesztértesítés küldése</button>
         </form>
         <button id="push-disable" class="secondary" hidden>Értesítések kikapcsolása ezen az eszközön</button>
       </section>
-      <div class="team-card"><h2>Adattárolás</h2><p class="muted">A demó helyi adatai elkülönülnek a csoport felhős időpontjaitól. A közös időpontokhoz internetkapcsolat szükséges.</p><button id="reset" class="secondary">Helyi adatok alaphelyzetbe állítása</button></div>
-      <p class="app-version muted">GymTime · 0.5.0</p>
+      <div id="local-storage-panel" class="team-card"><h2>Adattárolás</h2><p class="muted">Az ezen az eszközön mentett saját időpontok nem szinkronizálódnak a csoporttal.</p><button id="reset" class="secondary">Helyi adatok törlése</button></div>
+      <p class="app-version muted">GymTime · 0.6.0</p>
     </section>
   </main>
   <nav class="bottom-nav" aria-label="Fő navigáció"><button data-view="schedule" class="active" aria-current="page"><span aria-hidden="true">▦</span>Időpontok</button><button data-view="team"><span aria-hidden="true">◉</span>Csoport</button><button data-view="settings"><span aria-hidden="true">⚙</span>Beállítások</button></nav>

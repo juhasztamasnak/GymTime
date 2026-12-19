@@ -15,10 +15,9 @@ function render(){
   }
 }
 function errorMessage(e){
-  if(e.message==="TEST_RATE_LIMIT")return "Várj egy percet a következő teszt előtt.";
   if(e.message==="DEVICE_LIMIT")return "Elérted a 10 eszközös korlátot.";
   if(e.message==="ENDPOINT_IN_USE")return "Az eszköz már másik fiókhoz tartozik. Kapcsold ki, majd engedélyezd újra az értesítéseket.";
-  if(e.status===404||e.code==="PGRST202"||e.message==="PUSH_NOT_CONFIGURED")return "A Sprint 5 értesítési szolgáltatása még nincs beállítva.";
+  if(e.status===404||e.code==="PGRST202"||e.message==="PUSH_NOT_CONFIGURED")return "Az értesítési szolgáltatás még nem érhető el.";
   return "Az értesítési művelet nem sikerült. Ellenőrizd az internetet és próbáld újra.";
 }
 async function readState(){
@@ -79,7 +78,4 @@ export function setupPush(client){
       await readState();status("Értesítési beállítások mentve.");
     });
   };
-  $("push-test").onclick=()=>run(async()=>{
-    await cloud.rpc("gym_push_test",{p_endpoint:subscription.endpoint});status("Tesztértesítés sorba állítva. Általában egy percen belül megérkezik.");
-  });
 }

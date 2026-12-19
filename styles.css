@@ -54,3 +54,14 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 #push-options label[for]{margin-top:16px}
 #push-reminder{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:44px}
 #push-panel .secondary{margin-top:10px}
+.training-card{margin:0 0 18px;padding:14px 16px}
+.training-card p{margin:5px 0 12px}
+.training-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px}
+.training-chip{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-weight:650;color:var(--text);background:var(--bg)}
+.training-chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--ink)}
+.training-people:not(:empty){border-top:1px solid var(--line);margin-top:14px;padding-top:5px}
+.training-person{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.training-person:last-child{border-bottom:0}
+.training-person strong{font-size:14px;overflow-wrap:anywhere;min-width:0}
+.training-tags{display:flex;gap:5px;flex-wrap:wrap}
+.training-tag{font-size:12px;padding:3px 8px;background:#293b2c;border:1px solid #617b43;border-radius:20px;color:var(--green)}

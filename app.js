@@ -1,7 +1,7 @@
 import {setupPush,refreshPush} from "./push-ui.js";
 import {setupCloudTeam,refreshCloudTeam,cloud,cloudName} from "./cloud-ui.js";
 import {STORAGE_KEY,HOURS,dateKey,addDays,weekStart,timeLabel,slotKey,normalizeState,toggleAvailability,isPast} from "./model.js";
-import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,ScheduleRealtime,TRAINING_TYPES,dailyTraining,leadingTrainingTypes} from "./schedule.js";
+import {slotMembers,hasWorkout,canManageWorkout,sharedRanking,ownAvailability,slotPayload,refreshClock,ScheduleRealtime,TRAINING_TYPES,dailyTraining,leadingTrainingTypes} from "./schedule.js";
 import {attendanceRows,historyStats} from "./history.js";
 const $=id=>document.getElementById(id);
 let state;
@@ -21,7 +21,19 @@ function avatar(member){const a=node("span","avatar "+member.style,member.initia
 function weekLabel(){const end=addDays(start,6);return fmt(start,{month:"short",day:"numeric"})+" – "+fmt(end,{month:"short",day:"numeric",year:"numeric"});}
 const current=()=>loadedWeek===dateKey(start)&&snapshot;
 const selection=()=>cloud.signedIn?ownAvailability(current()||null):state.availability;
-const live=new ScheduleRealtime(cloud,{onChange:()=>loadSchedule(),onStatus:()=>{if(view==="schedule")renderBanner();}});
+const canSync=()=>cloud.signedIn&&!document.hidden&&navigator.onLine!==false;
+function refreshVisible(){
+  if(!canSync())return;
+  loadSchedule();
+  if(view==="history")loadHistory();
+}
+const clock=refreshClock({enabled:canSync,refresh:refreshVisible});
+const live=new ScheduleRealtime(cloud,{onChange:refreshVisible,onStatus:connected=>{
+  clock.status(connected);
+  if(view==="schedule")renderBanner();
+}});
+let lastSlotPeriod=-1;
+const slotPeriod=()=>Math.floor(Date.now()/1800000);
 function renderBanner(){
   const signed=cloud.signedIn, snap=current(), el=$("schedule-banner");
   el.hidden=!signed&&!cloud.configured;
@@ -111,6 +123,7 @@ function renderTraining(snap){
   if(!people.children.length)people.append(node("p","muted","Még nincs megjelölt edzéstípus."));
 }
 function renderSchedule(){
+  lastSlotPeriod=slotPeriod();
   renderBanner();renderDays();
   const signed=cloud.signedIn,snap=current(), needsLogin=cloud.configured&&!signed,ready=!needsLogin&&(!signed||Boolean(snap));
   $("week-panel").hidden=needsLogin;
@@ -179,25 +192,32 @@ function explain(e){
   return "Nem sikerült a felhős művelet. Próbáld újra.";
 }
 function clearSchedule(){
-  epoch++;snapshot=null;loadedWeek=null;loaded=false;stale=false;error="";actionError="";historyData=null;historyStale=false;goalDirty=false;historyLimit=15;live.stop();
+  epoch++;snapshot=null;loadedWeek=null;loaded=false;stale=false;error="";actionError="";historyData=null;historyStale=false;goalDirty=false;historyLimit=15;live.stop();clock.reset();
 }
 async function loadSchedule(){
   if(!cloud.signedIn){clearSchedule();if(view==="schedule")renderSchedule();return;}
   if(loading||writing){queued=true;return;}
   loading=true;const generation=epoch,week=dateKey(start);
+  let redraw=true,ok=false;
   try{
     const data=await cloud.rpc("gym_schedule",{p_week:week});
     if(generation!==epoch||week!==dateKey(start)||!cloud.signedIn)return;
-    snapshot=data;loadedWeek=week;loaded=true;stale=false;error="";
-    if(data)live.connect(data.group_id);else live.stop();
+    if(navigator.onLine===false)return;
+    redraw=!loaded||stale||!!error||week!==loadedWeek||lastSlotPeriod!==slotPeriod()||
+      JSON.stringify(data)!==JSON.stringify(snapshot);
+    if(redraw)snapshot=data;
+    ok=true;
+    loadedWeek=week;loaded=true;stale=false;error="";
+    if(data&&canSync())live.connect(data.group_id);else live.stop();
   }catch(e){
     if(generation!==epoch||week!==dateKey(start))return;
     if(!cloud.signedIn){previouslySignedIn=false;clearSchedule();refreshCloudTeam();return;}
     stale=true;error=explain(e);live.stop();
   }finally{
     loading=false;
-    if(view==="schedule")renderSchedule();
-    if(queued){queued=false;loadSchedule();}
+    if(generation===epoch&&week===dateKey(start))clock.completed(ok);
+    if(view==="schedule"&&redraw)renderSchedule();
+    if(queued){queued=false;if(canSync())loadSchedule();}
   }
 }
 async function mutate(name,args,success){
@@ -206,7 +226,7 @@ async function mutate(name,args,success){
   const generation=epoch;
   try{await cloud.rpc(name,args);if(generation===epoch){toast(success);}}
   catch(e){if(generation===epoch){actionError=explain(e);toast(actionError);}}
-  finally{writing=false;queued=false;await loadSchedule();if(view==="history")await loadHistory();}
+  finally{writing=false;queued=false;if(view==="schedule")renderSchedule();await loadSchedule();if(view==="history")await loadHistory();}
 }
 function renderProfile(){const name=cloud.configured?cloudName():state.name;$("profile-button").textContent=initials(name)||"ÉN";$("profile-name").value=name;$("profile-form").hidden=cloud.configured&&!cloud.signedIn;$("local-storage-panel").hidden=cloud.configured;}
 function renderHistory(){
@@ -249,9 +269,9 @@ async function loadHistory(){
   if(!cloud.signedIn){historyData=null;renderHistory();return;}
   if(historyLoading||writing){historyQueued=true;return;}
   historyLoading=true;const generation=epoch;if(!historyData)renderHistory();
-  try{const data=await cloud.rpc("gym_history",{});if(generation===epoch&&cloud.signedIn){historyData=data;historyStale=false;}}
+  try{const data=await cloud.rpc("gym_history",{});if(generation===epoch&&cloud.signedIn&&navigator.onLine!==false){historyData=data;historyStale=false;}}
   catch(e){if(generation===epoch)historyStale=true;}
-  finally{historyLoading=false;if(view==="history")renderHistory();if(historyQueued){historyQueued=false;loadHistory();}}
+  finally{historyLoading=false;if(view==="history")renderHistory();if(historyQueued){historyQueued=false;if(canSync())loadHistory();}}
 }
 $("weekly-goal").oninput=()=>{goalDirty=true;};
 $("goal-form").onsubmit=async e=>{e.preventDefault();if(!historyData||historyStale)return;const value=Number($("weekly-goal").value);if(!Number.isInteger(value)||value<1||value>14)return;goalDirty=false;await mutate("gym_set_weekly_goal",{p_group:historyData.group_id,p_goal:value},"Heti cél mentve");};
@@ -300,10 +320,11 @@ window.addEventListener("gym-cloud-change",()=>{
   if(view==="history"){renderHistory();loadHistory();}
   if(cloud.signedIn)loadSchedule();
 });
-window.addEventListener("online",()=>{loadSchedule();if(view==="history")loadHistory();});
+window.addEventListener("online",()=>clock.wake());
 window.addEventListener("offline",()=>{if(cloud.signedIn){stale=true;historyStale=true;error="Nincs internetkapcsolat.";live.stop();if(view==="schedule")renderSchedule();if(view==="history")renderHistory();}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cloud.signedIn)loadSchedule();});
-// The fallback also refreshes missed notifications and renews access tokens.
-setInterval(()=>{if(!document.hidden&&cloud.signedIn){loadSchedule();if(view==="history")loadHistory();}},5000);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){live.stop();clock.reset();}
+  else clock.wake();
+});
 if("serviceWorker" in navigator && window.isSecureContext)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>console.warn("Az offline gyorsítótár nem érhető el."));
 setupCloudTeam();setupPush(cloud);renderProfile();setView(cloud.configured&&!cloud.signedIn?"team":"schedule");

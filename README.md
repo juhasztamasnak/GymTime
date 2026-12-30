@@ -116,7 +116,7 @@ Ha már lefuttattad a Sprint 3 eredeti SQL-fájlját, a minden csoporttagra vona
 - A heti rangsor a legtöbb elérhető tagot mutatja elsőként; B jelölést törölve a számláló csökken.
 - A és B egyaránt láthatja a véglegesítés gombot. B véglegesíthet, A visszavonhat és fordítva; a változás mindkettejüknél megjelenik.
 - A következő hét külön jelöléseket mutat. Oldalfrissítés után az adatok megmaradnak.
-- Internetkapcsolat nélkül az alkalmazás nem enged felhős mentést. Újracsatlakozáskor frissít; a WebSocket mellett 5 másodpercenkénti tartalék frissítés működik az előtérben.
+- Internetkapcsolat nélkül az alkalmazás nem enged felhős mentést. Újracsatlakozáskor frissít; aktív WebSocket mellett 60, nélküle 10 másodperc után ellenőriz. Hiba esetén 5–60 másodperces, növekvő várakozás következik. A háttérben az ütemezett ellenőrzés és a WebSocket szünetel.
 - B kilépése törli B jelöléseit. Másik csoport tagja nem láthatja és nem módosíthatja az eredeti csoport adatait. Kijelentkezés után csak a helyi demó látható.
 - Közvetlen RPC-próba: másik csoport UUID-jával, kilépett tagként vagy múltbeli időponttal a módosítás elutasítandó.
 

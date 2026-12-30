@@ -2,6 +2,8 @@
 
 ## Fejlesztés alatt
 
+- G01 Az élő kapcsolat jelzései a nyitott naplót is frissítik. Üresjáratban ritkább a lekérdezés, változatlan félórás nézetnél megmaradnak a vezérlők.
+
 - A README összeköti a döntéseket, a tesztleírást és a kiadási ellenőrzést.
 - Helyi csomagellenőrzés és automatikus tesztfolyamat. Nincs automatikus közzététel.
 

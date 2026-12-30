@@ -104,3 +104,21 @@ export class ScheduleRealtime {
     this.onStatus(false);
   }
 }
+
+// Background verification is independent of user actions and socket heartbeats.
+export function refreshClock({enabled, refresh, setTimer=setTimeout, cancelTimer=clearTimeout}) {
+  let timer, failures=0, live=false;
+  function schedule(){
+    cancelTimer(timer);
+    timer=undefined;
+    if(!enabled())return;
+    const delay=failures ? Math.min(60000,5000 * 2**(failures-1)) : live ? 60000 : 10000;
+    timer=setTimer(()=>{timer=undefined;if(enabled())refresh();},delay);
+  }
+  return {
+    status(connected){live=connected;schedule();},
+    completed(ok){failures=ok?0:Math.min(5,failures+1);schedule();},
+    reset(){cancelTimer(timer);timer=undefined;failures=0;live=false;},
+    wake(){cancelTimer(timer);timer=undefined;if(enabled())refresh();}
+  };
+}

@@ -19,7 +19,11 @@ Deno.serve(async (request: Request) => {
       let result = "failed";
       try {
         const ttl = Math.min(3600,Math.floor((Date.parse(job.expires_at)-Date.now())/1000));
-        if (allowedEndpoint(job.endpoint) && ttl>0) {
+        const {data:ready,error:checkError}=await db.rpc("gym_push_ready",{
+          p_id:job.id,p_lease:job.lease,p_endpoint:job.endpoint
+        });
+        if (checkError) result="retry";
+        else if (ready===true && allowedEndpoint(job.endpoint) && ttl>0) {
           await webpush.sendNotification({endpoint:job.endpoint,keys:{p256dh:job.p256dh,auth:job.auth}},
             JSON.stringify(notificationPayload(job)),{TTL:ttl,timeout:10000,urgency:"normal"});
           result="sent";

@@ -1,6 +1,7 @@
 # GymTime – változásnapló
 
 ## Fejlesztés alatt
+- G07 Edzés előtti emlékeztető, eszközönkénti csendes időszak és ismételt ellenőrzés küldés előtt.
 
 - G01 Az élő kapcsolat jelzései a nyitott naplót is frissítik. Üresjáratban ritkább a lekérdezés, változatlan félórás nézetnél megmaradnak a vezérlők.
 

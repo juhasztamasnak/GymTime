@@ -21,3 +21,16 @@ export async function removeDevice(cloud){
   try{if(cloud.signedIn)await cloud.rpc("gym_push_remove",{p_endpoint:subscription.endpoint});}
   finally{await subscription.unsubscribe();}
 }
+
+export function quietTime(minutes){
+  return [Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,"0")).join(":");
+}
+export function quietArgs(enabled,start,end){
+  if(!enabled)return {p_start:null,p_end:null};
+  const parse=value=>{
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))throw Error("INVALID_TIME");
+    return Number(value.slice(0,2))*60+Number(value.slice(3));
+  };
+  if(start===end)throw Error("EMPTY_INTERVAL");
+  return {p_start:parse(start),p_end:parse(end)};
+}

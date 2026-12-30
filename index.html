@@ -103,6 +103,13 @@
         <form id="push-options" hidden>
           <label class="push-check"><input id="push-confirmed" type="checkbox">Új véglegesített edzés</label>
           <label class="push-check"><input id="push-cancelled" type="checkbox">Edzés visszavonása és részvétel változása</label>
+          <fieldset id="quiet-panel" hidden>
+            <legend>Csendes időszak</legend>
+            <label class="push-check"><input type="checkbox" id="quiet-active">Értesítések szüneteltetése</label>
+            <div class="inline-field"><label>Kezdés<input type="time" id="quiet-start" value="22:00"></label>
+            <label>Vége<input type="time" id="quiet-end" value="07:00"></label></div>
+            <p class="muted">Budapesti idő szerint. Az ekkor esedékes értesítések kimaradnak.</p>
+          </fieldset>
           <label for="push-reminder">Edzés előtti emlékeztető</label>
           <select id="push-reminder"><option value="0">Kikapcsolva</option><option value="30">30 perccel előtte</option><option value="60">60 perccel előtte</option><option value="120">120 perccel előtte</option></select>
           <p class="muted">Azokról a véglegesített edzésekről kapsz emlékeztetőt, amelyeken részt veszel.</p>

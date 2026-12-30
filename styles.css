@@ -104,3 +104,6 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 #cloud-refresh{margin-top:0}
 .slot-legend{display:flex;justify-content:flex-end;margin-bottom:12px}
 .fold-card .slot-group:last-child{margin-bottom:0}
+#quiet-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0;min-width:0}
+#quiet-panel .inline-field label{min-width:0;flex:1}
+#quiet-panel input[type=time]{width:100%;min-width:0}

@@ -16,6 +16,7 @@ $assets = @{
   '/cloud-config.js' = 'cloud-config.js'
   '/manifest.webmanifest' = 'manifest.webmanifest'
   '/sw.js' = 'sw.js'
+  '/gym.jpg' = 'gym.jpg'
   '/icons/icon-192.png' = 'icons/icon-192.png'
   '/icons/icon-512.png' = 'icons/icon-512.png'
 }
@@ -24,6 +25,7 @@ $types = @{
   '.css' = 'text/css; charset=utf-8'
   '.js' = 'text/javascript; charset=utf-8'
   '.webmanifest' = 'application/manifest+json'
+  '.jpg' = 'image/jpeg'
   '.png' = 'image/png'
 }
 $requestedPort = $Port

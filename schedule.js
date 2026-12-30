@@ -27,7 +27,7 @@ export function canManageWorkout(snapshot,date,hour,now=new Date()){
     && !isPast(date,hour,now)
     && (slotMembers(snapshot,date,hour).length||hasWorkout(snapshot,date,hour)));
 }
-export function sharedRanking(snapshot,start,now=new Date()){
+export function sharedRanking(snapshot,start,now=new Date(),limit=5){
   if(!snapshot)return [];
   const result=[];
   for(let i=0;i<7;i++){
@@ -38,7 +38,7 @@ export function sharedRanking(snapshot,start,now=new Date()){
       if(count)result.push({date,hour,count,confirmed:hasWorkout(snapshot,date,hour)});
     }
   }
-  return result.sort((a,b)=>b.count-a.count||a.date-b.date||a.hour-b.hour).slice(0,5);
+  return result.sort((a,b)=>b.count-a.count||a.date-b.date||a.hour-b.hour).slice(0,limit);
 }
 export function ownAvailability(snapshot){
   return Object.fromEntries((snapshot?.availability||[]).filter(a=>a.user_id===snapshot.self_id)
@@ -120,5 +120,22 @@ export function refreshClock({enabled, refresh, setTimer=setTimeout, cancelTimer
     completed(ok){failures=ok?0:Math.min(5,failures+1);schedule();},
     reset(){cancelTimer(timer);timer=undefined;failures=0;live=false;},
     wake(){cancelTimer(timer);timer=undefined;if(enabled())refresh();}
+  };
+}
+
+export function nextWorkout(data,now=new Date()){
+  const pool=data.upcoming?[data.upcoming]:[];
+  return pool.concat(data.workouts).filter(w=>!w.cancelled&&!isPast(new Date(w.day+"T12:00:00"),w.hour,now))
+    .sort((a,b)=>a.day.localeCompare(b.day)||a.hour-b.hour)[0];
+}
+
+export function overviewReader(cloud){
+  let legacy=false;
+  return async week=>{
+    if(!legacy){
+      try{return await cloud.rpc("gym_overview",{p_week:week});}
+      catch(e){if(e.code!=="PGRST202")throw e;legacy=true;}
+    }
+    return cloud.rpc("gym_schedule",{p_week:week});
   };
 }

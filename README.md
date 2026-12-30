@@ -212,3 +212,6 @@ A helyi `node --test` tesztek a payloadot, kliensoldali kódolást és a service
 - `server.js`, `server-windows.ps1`: helyi kiszolgálók; nem éles backend.
 - `push.js`, `push-ui.js`, `supabase/sprint5.sql`, `supabase/functions/gym-push/`: feliratkozás, értesítési beállítások, eseménysor és push küldő.
 - `tests/`: logikai és mockolt HTTP-tesztek (valódi Supabase-kapcsolat nélkül).
+
+### Sprint 9 – Áttekintés
+A Sprint 7 után külön tesztprojektben futtasd a supabase/sprint9.sql fájlt. Enélkül a következő edzés csak a megnyitott hétre vonatkozik és nincs heti cél a kezdőlapon. A javaslatok a kiválasztott hét még szabad időpontjait rendezik a ráérők száma szerint. A heti cél a napló jelenlegi hetét követi. A Lemondom gomb csak a saját részvételedet módosítja.

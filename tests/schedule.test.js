@@ -94,3 +94,17 @@ test("Realtime only subscribes to group invalidations and reconnects with refres
     assert.equal(rt.live,false);assert.equal(rt.ws,null);
   }finally{rt.stop();}
 });
+import {nextWorkout,overviewReader} from '../schedule.js';
+test('next workout spans weeks and ignores cancelled and past slots',()=>{
+ const now=new Date(2027,0,3,18,0);
+ const upcoming={day:'2027-01-04',hour:6};
+ const workouts=[{day:'2027-01-03',hour:17},{day:'2027-01-03',hour:19,cancelled:true}];
+ assert.equal(nextWorkout({workouts,upcoming},now),upcoming);
+ assert.equal(nextWorkout({workouts},now),undefined);
+});
+test('old installations use the weekly schedule only for absent RPCs',async()=>{
+ const calls=[];
+ const read=overviewReader({rpc:async name=>{calls.push(name);if(name==='gym_overview')throw {code:'PGRST202'};return {};}});
+ await read('2027-01-04');await read('2027-01-04');
+ assert.deepEqual(calls,['gym_overview','gym_schedule','gym_schedule']);
+});

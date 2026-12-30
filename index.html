@@ -19,14 +19,20 @@
   <main>
     <div id="schedule-banner" class="demo-banner" role="status" hidden><span class="status-dot"></span><span id="schedule-status"></span></div>
     <section id="schedule-view">
-      <div class="intro"><div><p class="eyebrow">KÖZÖS EDZÉS</p><h1>Találjunk időpontot.</h1><p class="muted">Jelöld be, mikor érsz rá edzeni!</p></div></div>
+      <div class="intro" id="schedule-intro"><div><p class="eyebrow">KÖZÖS EDZÉS</p><h1>Találjunk időpontot.</h1><p class="muted">Jelöld be, mikor érsz rá edzeni!</p></div></div>
       <div id="shared-empty" class="team-card" hidden><p id="shared-empty-text" class="muted"></p><button id="shared-retry" class="secondary">Frissítés</button><button id="shared-go-team" class="primary">Csoport megnyitása</button></div>
       <div id="shared-overview" hidden>
+        <h1>Következő edzés</h1>
+        <article class="upcoming" id="upcoming"></article>
+        <h2 class="best-title">A hét legjobb időpontjai</h2>
+        <div id="best-times"></div>
+        <button id="edit-week" class="primary">▦　Elérhetőségem megadása</button>
+        <div id="quick-goal" hidden></div>
         <details class="team-card shared-card fold-card"><summary><h2>Véglegesített edzések</h2><span id="workouts-count" class="fold-meta"></span></summary><div id="workouts" class="fold-body"></div></details>
-        <details class="team-card shared-card fold-card"><summary><h2>A hét legjobb időpontjai</h2><span id="shared-top-count" class="fold-meta"></span></summary><div id="shared-top" class="fold-body"></div></details>
+        <details class="team-card shared-card fold-card"><summary><h2>További időpontok</h2><span id="shared-top-count" class="fold-meta"></span></summary><div id="shared-top" class="fold-body"></div></details>
       </div>
       <details id="week-panel" class="week-panel fold-card" aria-label="Hét kiválasztása">
-        <summary><div><h2>Hét és nap kiválasztása</h2><span id="week-title" class="fold-meta"></span></div></summary>
+        <summary><div><h2>Elérhetőségem</h2><span id="week-title" class="fold-meta"></span></div></summary>
         <div class="fold-body week-header"><button id="week-prev" class="icon-button" aria-label="Előző hét">‹</button><button class="text-button" id="today">Mai nap</button><button id="week-next" class="icon-button" aria-label="Következő hét">›</button></div>
         <div id="days" class="days"></div>
       </details>

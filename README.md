@@ -1,5 +1,7 @@
 # GymTime - 1.0.0
 
+[Terv](ROADMAP.md) · [Változások](CHANGELOG.md) · [Felépítés](docs/architecture.md) · [Tesztek](docs/testing.md) · [Kiadás](docs/release.md)
+
 Mobilra optimalizált, magyar nyelvű PWA közös konditermi edzés időpontjainak egyeztetésére.
 
 ## v1.0.0 – Első stabil kiadás

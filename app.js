@@ -113,7 +113,7 @@ function renderNext(snap){
   }
 }
 $("edit-week").onclick=()=>{
-  for(const id of ["week-panel","training-panel","day-panel"])$(id).open=true;
+  for(const id of ["week-panel","day-panel","training-panel"])$(id).open=true;
   collapsedGroups.delete("evening");renderSchedule();
   $("week-panel").scrollIntoView({block:"start"});
 };
@@ -146,13 +146,15 @@ function renderTraining(snap){
   panel.hidden=!snap;
   choices.replaceChildren();people.replaceChildren();
   if(!snap)return;
-  $("training-date").textContent=capitalize(fmt(selected,{weekday:"long",month:"long",day:"numeric"}));
+  const available=selection(),times=HOURS.filter(h=>available[slotKey(selected,h)]).map(h=>timeLabel(h));
+  const dateLabel=capitalize(fmt(selected,{weekday:"long",month:"long",day:"numeric"}));
+  $("training-date").textContent=[dateLabel,...times].join(" · ");
   if(!Array.isArray(snap.training_preferences)){
     $("training-status").textContent="Az edzéstípusok még nem elérhetők.";return;
   }
   const day=dateKey(selected),past=day<dateKey(new Date()),rows=dailyTraining(snap,selected);
   const own=rows.find(row=>row.member.id===snap.self_id)?.types||[];
-  $("training-status").textContent=past?"Korábbi nap · csak megtekintés":"Válaszd ki, mire edzenél ezen a napon. Többet is jelölhetsz; az összes aznapi időpontra érvényes.";
+  $("training-status").textContent=past?"Korábbi nap · csak megtekintés":"Több típust is választhatsz. A választásod minden aznapi időpontra érvényes.";
   for(const [type,label] of Object.entries(TRAINING_TYPES)){
     const active=own.includes(type),button=node("button","training-chip",label);
     button.type="button";button.setAttribute("aria-pressed",String(active));button.disabled=past||stale||writing;

@@ -36,14 +36,14 @@
         <div class="fold-body week-header"><button id="week-prev" class="icon-button" aria-label="Előző hét">‹</button><button class="text-button" id="today">Mai nap</button><button id="week-next" class="icon-button" aria-label="Következő hét">›</button></div>
         <div id="days" class="days"></div>
       </details>
+      <details id="day-panel" class="team-card fold-card" hidden>
+        <summary id="day-section"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div></summary>
+        <div class="fold-body"><div class="slot-legend"><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div><div id="slots"></div></div>
+      </details>
       <details id="training-panel" class="team-card training-card fold-card" hidden aria-labelledby="training-title">
         <summary><div><h2 id="training-title">Edzéstípusok</h2><p id="training-date" class="training-date"></p></div></summary><p id="training-status" class="muted fold-body"></p>
         <div id="training-choices" class="training-choices" role="group" aria-label="Saját edzéstípusok"></div>
         <div id="training-people" class="training-people" aria-label="A csoport tervei"></div>
-      </details>
-      <details id="day-panel" class="team-card fold-card" hidden>
-        <summary id="day-section"><div><h2 id="day-title"></h2><p class="muted" id="day-summary"></p></div></summary>
-        <div class="fold-body"><div class="slot-legend"><span class="legend"><span class="check-sample">✓</span> Ráérek</span></div><div id="slots"></div></div>
       </details>
     </section>
     <section id="team-view" hidden>

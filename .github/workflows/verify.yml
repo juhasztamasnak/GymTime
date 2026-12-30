@@ -15,3 +15,5 @@ jobs:
       - shell: bash
         run: |
           node --test
+      - name: Smoke-test local packaging without publishing
+        run: python3 scripts/verify_release.py --package v$(node -p "require('./package.json').version")

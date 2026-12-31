@@ -1,0 +1,21 @@
+name: Reminder tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: disposable
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 4s --health-retries 10
+    env:
+      PGPASSWORD: disposable
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/auth.sql -f supabase/sprint2.sql -f supabase/sprint3.sql -f supabase/sprint3-member-workouts.sql -f supabase/sprint3-half-hour.sql -f supabase/sprint5.sql -f supabase/sprint6.sql -f supabase/sprint7.sql -f supabase/sprint10.sql -f tests/reminders.sql

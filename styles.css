@@ -139,3 +139,6 @@ main{padding-bottom:calc(105px + env(safe-area-inset-bottom,0px))}
 .slot-group-body .tick{width:14px;height:14px;font-size:10px}
 .slot-group-body .slot-names,.slot-group-body .finish-slot{font-size:.74rem;overflow-wrap:anywhere;margin:4px 0;padding:4px;white-space:normal;width:100%}
 @media(max-width:370px){.slot-group-body{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#quiet-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0;min-width:0}
+#quiet-panel .inline-field label{min-width:0;flex:1}
+#quiet-panel input[type=time]{width:100%;min-width:0}

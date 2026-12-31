@@ -1,4 +1,4 @@
-import {vapidBytes,subscriptionArgs,preferenceArgs,pushSupported,removeDevice} from "./push.js";
+import {quietArgs,quietTime,vapidBytes,subscriptionArgs,preferenceArgs,pushSupported,removeDevice} from "./push.js";
 const $=id=>document.getElementById(id);
 let cloud,reg,subscription,state,busy=false,generation=0;
 const status=text=>{$("push-status").textContent=text;};
@@ -10,10 +10,19 @@ function render(){
   $("push-options").hidden=!enabled;
   for(const element of $("push-panel").querySelectorAll("button,input,select"))element.disabled=busy;
   if(enabled){
+    $("quiet-panel").hidden=!("quiet_start" in state);
+    $("quiet-active").checked=state.quiet_start!=null;
+    $("quiet-start").value=quietTime(state.quiet_start??1320);
+    $("quiet-end").value=quietTime(state.quiet_end??420);
+    syncQuiet();
     $("push-confirmed").checked=state.confirmed;$("push-cancelled").checked=state.cancelled;
     $("push-reminder").value=String(state.reminder_minutes);$("push-weekly").checked=state.weekly;
   }
 }
+function syncQuiet(){
+  $("quiet-start").disabled=$("quiet-end").disabled=busy||!$("quiet-active").checked;
+}
+$("quiet-active").onchange=syncQuiet;
 function errorMessage(e){
   if(e.message==="DEVICE_LIMIT")return "Elérted a 10 eszközös korlátot.";
   if(e.message==="ENDPOINT_IN_USE")return "Az eszköz már másik fiókhoz tartozik. Kapcsold ki, majd engedélyezd újra az értesítéseket.";
@@ -73,8 +82,12 @@ export function setupPush(client){
   });
   $("push-options").onsubmit=e=>{
     e.preventDefault();const preferences={confirmed:$("push-confirmed").checked,cancelled:$("push-cancelled").checked,reminder:$("push-reminder").value,weekly:$("push-weekly").checked};
+    const modern=state&&"quiet_start" in state;
+    let quiet={};
+    try{if(modern)quiet=quietArgs($("quiet-active").checked,$("quiet-start").value,$("quiet-end").value);}
+    catch{status("Adj meg két különböző időpontot.");return;}
     run(async()=>{
-      await cloud.rpc("gym_push_preferences",preferenceArgs(subscription.endpoint,preferences));
+      await cloud.rpc(modern?"gym_push_settings":"gym_push_preferences",{...preferenceArgs(subscription.endpoint,preferences),...quiet});
       await readState();status("Értesítési beállítások mentve.");
     });
   };

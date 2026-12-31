@@ -32,4 +32,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/auth.sql -f supabase/sprint2.sql -f supabase/sprint3.sql -f supabase/sprint3-member-workouts.sql -f supabase/sprint3-half-hour.sql -f supabase/sprint5.sql -f supabase/sprint6.sql -f supabase/sprint7.sql -f supabase/sprint9.sql -f tests/overview.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/auth.sql -f supabase/sprint2.sql -f supabase/sprint3.sql -f supabase/sprint3-member-workouts.sql -f supabase/sprint3-half-hour.sql -f supabase/sprint5.sql -f supabase/sprint6.sql -f supabase/sprint7.sql -f supabase/sprint9.sql -f supabase/sprint10.sql -f tests/overview.sql -f tests/reminders.sql

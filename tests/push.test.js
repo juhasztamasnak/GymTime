@@ -38,3 +38,11 @@ test("Service worker shows a notification and click stays inside app scope",asyn
   listeners.notificationclick({notification:{close:()=>{closed=true;}},waitUntil:p=>pending=p});await pending;
   assert.ok(closed&&focused);assert.equal(opened.length,0);
 });
+import {quietArgs,quietTime} from '../push.js';
+test('quiet hours support overnight, midnight and disabled mode',()=>{
+  assert.deepEqual(quietArgs(true,'22:00','07:00'),{p_start:1320,p_end:420});
+  assert.equal(quietTime(0),'00:00');
+  assert.deepEqual(quietArgs(false,'',''),{p_start:null,p_end:null});
+  assert.throws(()=>quietArgs(true,'09:00','09:00'));
+  assert.throws(()=>quietArgs(true,'24:00','07:00'));
+});

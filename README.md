@@ -215,3 +215,7 @@ A helyi `node --test` tesztek a payloadot, kliensoldali kódolást és a service
 
 ### Sprint 9 – Áttekintés
 A Sprint 7 után külön tesztprojektben futtasd a supabase/sprint9.sql fájlt. Enélkül a következő edzés csak a megnyitott hétre vonatkozik és nincs heti cél a kezdőlapon. A javaslatok a kiválasztott hét még szabad időpontjait rendezik a ráérők száma szerint. A heti cél a napló jelenlegi hetét követi. A Lemondom gomb csak a saját részvételedet módosítja.
+### Sprint 10 – Értesítések
+A Sprint 7 után külön tesztprojektben futtasd a supabase/sprint10.sql fájlt, majd telepítsd az új gym-push függvényt. A meglévő ütemezés marad. A két komponens együtt biztosítja a küldés előtti újbóli ellenőrzést. A korábbi eszközök beállításai megmaradnak. Új eszközön engedélyezés után alapból csak a 60 perces edzésemlékeztető aktív.
+
+A csendes időszak választható, alapból kikapcsolt. A kezdőperc már csendes, a záróperc már nem. Az időpontok budapesti időben értendők. A kihagyott értesítéseket nem pótoljuk. A szolgáltatónak már átadott értesítést nem lehet visszavonni. A kézbesítés függ az eszköz és a böngésző beállításaitól.
